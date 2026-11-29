@@ -1,0 +1,108 @@
+/*
+ * Tokens de cor do PAP Online + paletas para daltonismo (protanopia, deuteranopia, tritanopia).
+ *
+ * Este arquivo é carregado DEPOIS de style.css/portais.css em todas as telas. Todas as cores
+ * semânticas das páginas (primária, sucesso, erro, alerta, informação) usam estas variáveis,
+ * então a paleta escolhida em Perfil > Aparência vale de forma consistente em todo o sistema,
+ * inclusive combinada com o modo noturno. Base: paleta Okabe-Ito (segura para daltonismo).
+ * Os status nunca dependem só da cor: sempre há texto/ícone junto.
+ */
+
+/* ---------- Padrão (claro) ---------- */
+:root {
+    --success-solid: #0b8b61;
+    --danger-solid: #d42f26;
+    --warning-solid: #c35b0b;
+    --purple: #7732d9;
+    --purple-solid: #7732d9;
+    --purple-bg: #f0e8ff;
+    --accent-soft: #7ba1f5;
+    --success-border: #b8e4d3;
+    --danger-border: #ffc7c1;
+}
+
+/* ---------- Padrão (escuro) ---------- */
+:root[data-theme="dark"] {
+    --purple: #c9a6ff;
+    --purple-bg: #2e2350;
+    --accent-soft: #4e6fa8;
+    --success-border: #2b6b55;
+    --danger-border: #7a3a35;
+}
+
+/* ---------- Protanopia (dificuldade com vermelho) ---------- */
+:root[data-palette="protanopia"] {
+    --blue: #0072b2; --blue2: #005a8c; --focus: #0072b2;
+    --info: #0072b2; --info-bg: #e6f2f9;
+    --success: #00795a; --success-bg: #e2f3ee; --success-solid: #007a5e; --success-border: #9fd3c4;
+    --danger: #a84300; --danger-bg: #fdebdf; --danger-solid: #c45200; --danger-border: #f2b994;
+    --warning: #765a00; --warning-bg: #fff4cf; --warning-solid: #8f6b00;
+    --purple: #a3437d; --purple-solid: #a3437d; --purple-bg: #f8e6f1;
+    --accent-soft: #74b3d8;
+    --portal-blue: #0072b2; --portal-active: #005a8c;
+}
+:root[data-theme="dark"][data-palette="protanopia"] {
+    --info: #56b4e9; --info-bg: #12324a; --focus: #56b4e9;
+    --success: #3fc7a0; --success-bg: #10372e; --success-border: #1f6b56;
+    --danger: #ff9a5c; --danger-bg: #43271a; --danger-border: #7a4321;
+    --warning: #f0d060; --warning-bg: #3f3615;
+    --purple: #e39bc8; --purple-bg: #3a2233;
+    --accent-soft: #2f6d94;
+    --portal-blue: #3d9ad1; --portal-active: #1f4f6e;
+}
+
+/* ---------- Deuteranopia (dificuldade com verde) ---------- */
+:root[data-palette="deuteranopia"] {
+    --blue: #0067a3; --blue2: #004b79; --focus: #0067a3;
+    --info: #0067a3; --info-bg: #e5f0f7;
+    --success: #006f80; --success-bg: #e0f1f4; --success-solid: #00798c; --success-border: #9ccfd8;
+    --danger: #b04a00; --danger-bg: #fdece0; --danger-solid: #cc5500; --danger-border: #f2bb94;
+    --warning: #735800; --warning-bg: #fff3cc; --warning-solid: #8c6a00;
+    --purple: #9c4a85; --purple-solid: #9c4a85; --purple-bg: #f6e7f1;
+    --accent-soft: #6aaad1;
+    --portal-blue: #0067a3; --portal-active: #004b79;
+}
+:root[data-theme="dark"][data-palette="deuteranopia"] {
+    --info: #56b4e9; --info-bg: #11304a; --focus: #56b4e9;
+    --success: #4cc3d6; --success-bg: #0f343b; --success-border: #1f6370;
+    --danger: #ffa35e; --danger-bg: #45291a; --danger-border: #7a4622;
+    --warning: #edcf5c; --warning-bg: #3d3414;
+    --purple: #e2a1cd; --purple-bg: #392335;
+    --accent-soft: #2f6a91;
+    --portal-blue: #3b93cc; --portal-active: #1d4a69;
+}
+
+/* ---------- Tritanopia (dificuldade com azul/amarelo) ---------- */
+:root[data-palette="tritanopia"] {
+    --blue: #283593; --blue2: #1a237e; --focus: #283593;
+    --info: #283593; --info-bg: #e8eaf6;
+    --success: #00695c; --success-bg: #e0f2f1; --success-solid: #00796b; --success-border: #9ccfc8;
+    --danger: #b0003a; --danger-bg: #fde7ee; --danger-solid: #c2185b; --danger-border: #f4b6c9;
+    --warning: #7a4f00; --warning-bg: #fff1d6; --warning-solid: #8a5a00;
+    --purple: #6a1b9a; --purple-solid: #6a1b9a; --purple-bg: #f3e5f5;
+    --accent-soft: #9fa8da;
+    --portal-blue: #283593; --portal-active: #1a237e;
+}
+:root[data-theme="dark"][data-palette="tritanopia"] {
+    --blue: #3949ab; --info: #9fa8da; --info-bg: #1f2547; --focus: #9fa8da;
+    --success: #4db6ac; --success-bg: #12332f; --success-border: #1f5e57;
+    --danger: #ff8fb0; --danger-bg: #44202c; --danger-border: #7a2f48;
+    --warning: #f3c969; --warning-bg: #3f3315;
+    --purple: #ce93d8; --purple-bg: #33203a;
+    --accent-soft: #3a4580;
+    --portal-blue: #5c6bc0; --portal-active: #283593;
+}
+
+/* Foco visível consistente em qualquer paleta (WCAG 2.4.7). */
+:root[data-palette] a:focus-visible,
+:root[data-palette] button:focus-visible,
+:root[data-palette] select:focus-visible,
+:root[data-palette] input:focus-visible,
+:root[data-palette] textarea:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* Texto de destaque (títulos) — usado pelas telas no lugar de cores fixas. */
+:root { --text-strong: #0f1b33; }
+:root[data-theme="dark"] { --text-strong: #f1f5fc; }

@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PAP Online | Solicitações de adaptação</title>
+    <script src="/js/aparencia-boot.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/portais.css">
+    <link rel="stylesheet" href="/css/paletas.css">
+    <style>
+        .pap-upload-area {
+            margin-top: 8px;
+            padding: 20px 16px;
+            border: 2px dashed var(--accent-soft, #7ba1f5);
+            border-radius: 12px;
+            background: #f0f5ff;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color .15s, background .15s;
+            position: relative;
+        }
+
+        .pap-upload-area:hover,
+        .pap-upload-area.drag-over {
+            border-color: var(--blue, #2059dc);
+            background: #e1ecff;
+        }
+
+        .pap-upload-area .pap-upload-icon {
+            font-size: 26px;
+            display: block;
+            margin-bottom: 6px;
+            color: var(--blue, #2059dc);
+        }
+
+        .pap-upload-area .pap-upload-titulo {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--blue2, #1749a9);
+            margin-bottom: 4px;
+        }
+
+        .pap-upload-area .pap-upload-hint {
+            display: block;
+            font-size: 11px;
+            color: var(--text, #52617a);
+            line-height: 1.5;
+        }
+
+        .pap-upload-area input[type="file"] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .pap-upload-lista {
+            display: grid;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .pap-upload-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 12px;
+            background: var(--surface, #fff);
+            border: 1px solid var(--line, #dfe6f1);
+            border-radius: 8px;
+            font-size: 11px;
+            color: var(--text, #34415a);
+        }
+
+        .pap-upload-item span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .pap-upload-remover {
+            border: 0;
+            background: none;
+            color: var(--danger, #d42f26);
+            font-weight: 700;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+
+        .pap-anexos-box {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .pap-anexo-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: #f0f5ff;
+            border: 1px solid #d6e3fb;
+            color: var(--blue2, #1749a9);
+            font-size: 11px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .pap-anexo-chip:hover {
+            background: #e1ecff;
+        }
+
+        .pap-anexar-mais {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: var(--surface, #fff);
+            border: 1.5px dashed var(--accent-soft, #7ba1f5);
+            color: var(--blue, #2059dc);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .pap-anexar-mais:hover {
+            background: #f0f5ff;
+        }
+
+        .pap-parecer-card {
+            margin-top: 8px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: var(--surface-alt, #f8faff);
+            border: 1px solid var(--line, #e2e7f0);
+            font-size: 11px;
+            color: var(--text, #34415a);
+            line-height: 1.5;
+        }
+
+        .pap-feedback-erro {
+            color: var(--danger, #b42318) !important;
+        }
+    </style>
+</head>
+<body class="portal-body">
+<div class="pap-loading-overlay" id="papLoadingOverlay">Carregando…</div>
+
+<div class="portal-app">
+    <aside class="portal-sidebar">
+        <div class="portal-brand">
+            <span class="portal-brand-mark">PAP</span>
+            <strong>PAP Online</strong>
+        </div>
+        <nav class="portal-navigation" aria-label="Menu principal">
+            <a class="portal-nav-link" href="/aluno/aluno-inicial.html">
+                <span class="portal-nav-icon" data-icon="home"></span><span>Início</span>
+            </a>
+            <a class="portal-nav-link" href="/aluno/aluno-agendar.html">
+                <span class="portal-nav-icon">▦</span><span>Agendar</span>
+            </a>
+            <a class="portal-nav-link active" href="/aluno/aluno-adaptacoes.html">
+                <span class="portal-nav-icon">♧</span><span>Adaptações</span>
+            </a>
+            <a class="portal-nav-link" href="/aluno/aluno-mensagens.html">
+                <span class="portal-nav-icon">✉</span><span>Mensagens</span>
+            </a>
+            <a class="portal-nav-link" href="/aluno/aluno-historico.html">
+                <span class="portal-nav-icon">▤</span><span>Histórico</span>
+            </a>
+            <a class="portal-nav-link" href="/aluno/aluno-perfil.html">
+                <span class="portal-nav-icon">♙</span><span>Perfil</span>
+            </a>
+        </nav>
+        <button class="portal-exit" type="button" data-role-logout>
+            <span class="portal-nav-icon" data-icon="logout"></span><span>Sair</span>
+        </button>
+    </aside>
+
+    <main class="portal-main">
+        <header class="portal-topbar">
+            <div class="portal-heading">
+                <h1>Adaptações acadêmicas</h1>
+                <p>Solicite recursos de acessibilidade e acompanhe o parecer da equipe PAP.</p>
+            </div>
+            <div class="portal-top-actions">
+                <div class="portal-user-chip">
+                    <span class="portal-avatar" id="userAvatar">US</span>
+                    <span>
+            <b id="userName">Usuário</b>
+            <small id="userDetail">Dados não carregados</small>
+          </span>
+                </div>
+                <button class="portal-notification" type="button" aria-label="Notificações">
+                    ♧<i id="badgeNotificacoes" style="display:none">0</i>
+                </button>
+            </div>
+        </header>
+
+        <div class="portal-content">
+            <section class="portal-panel">
+                <div class="portal-panel-head">
+                    <div>
+                        <h2>Nova solicitação de adaptação</h2>
+                        <p>O prazo para análise e emissão de parecer é de 5 dias úteis após o envio.</p>
+                    </div>
+                </div>
+
+                <form class="portal-form" id="formSolicitacao">
+                    <div class="portal-form-grid">
+                        <label>
+                            Título da solicitação
+                            <input type="text" id="tituloSolicitacao" required
+                                   placeholder="Ex.: Tempo adicional em avaliações">
+                        </label>
+
+                        <label>
+                            Tipo de adaptação
+                            <select id="tipoSolicitacao" required>
+                                <option value="">Selecione…</option>
+                                <option value="PROVA">Prova / avaliação</option>
+                                <option value="PRAZO">Prazo / entrega</option>
+                                <option value="MATERIAL">Material didático</option>
+                                <option value="DISPENSA">Dispensa de atividade</option>
+                                <option value="LOCAL_PROVA">Local de prova</option>
+                                <option value="OUTRO">Outro</option>
+                            </select>
+                        </label>
+
+                        <label class="span-2">
+                            Justificativa
+                            <textarea id="justificativaSolicitacao" rows="4" required
+                                      placeholder="Descreva sua necessidade educacional e como a adaptação auxiliará nas atividades acadêmicas..."></textarea>
+                        </label>
+
+                        <div class="span-2">
+                            <label for="anexosInput">Documentos comprobatórios (opcional)</label>
+                            <div class="pap-upload-area" id="dropZone">
+                                <span class="pap-upload-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+                                </span>
+                                <span class="pap-upload-titulo">Clique aqui ou arraste seus arquivos</span>
+                                <span class="pap-upload-hint">
+                                    PDF, JPG ou PNG · até 10 MB por arquivo<br>
+                                    O envio só acontece quando você clicar em <b>“Enviar solicitação”</b> abaixo.
+                                </span>
+                                <input type="file" id="anexosInput"
+                                       accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                                       multiple>
+                            </div>
+                            <div class="pap-upload-lista" id="listaArquivosSelecionados"></div>
+                        </div>
+                    </div>
+
+                    <p class="portal-form-feedback" id="feedbackSolicitacao" role="status"></p>
+
+                    <div class="portal-form-actions">
+                        <span class="portal-help-text">
+                            Seus documentos são acessíveis apenas a você e aos profissionais do PAP.
+                        </span>
+                        <button type="reset" class="portal-outline-button" id="btnLimparForm">Limpar</button>
+                        <button type="submit" class="portal-button" id="btnEnviarSolicitacao">Enviar solicitação
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="portal-panel">
+                <div class="portal-panel-head">
+                    <div>
+                        <h2>Minhas solicitações</h2>
+                        <p>Acompanhe o andamento, pareceres e documentos anexados.</p>
+                    </div>
+                </div>
+
+                <div id="listaMinhasSolicitacoes">
+                    <div class="portal-empty">
+                        <b>Carregando…</b>
+                        <p>Buscando suas solicitações cadastradas.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script src="/js/api-config.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/portais.js"></script>
+<script src="/js/notificacoes.js"></script>
+
+<script>
+    (function () {
+        'use strict';
+        let usuario = null;
+
+        const MAX_BYTES = 10 * 1024 * 1024;
+        const TIPOS_PERMITIDOS = ['application/pdf', 'image/jpeg', 'image/png'];
+        const EXT_PERMITIDAS = ['.pdf', '.jpg', '.jpeg', '.png'];
+
+        const STATUS_INFO = {
+            ENVIADA: {rotulo: 'Enviada', classe: 'info'},
+            EM_ANALISE: {rotulo: 'Em análise', classe: 'warning'},
+            DEFERIDA: {rotulo: 'Deferida', classe: 'success'},
+            INDEFERIDA: {rotulo: 'Indeferida', classe: 'danger'},
+            PENDENTE_DOCUMENTACAO: {rotulo: 'Pendente de documentação', classe: 'purple'}
+        };
+
+        const TIPO_INFO = {
+            PROVA: 'Prova / avaliação',
+            PRAZO: 'Prazo / entrega',
+            MATERIAL: 'Material didático',
+            DISPENSA: 'Dispensa de atividade',
+            LOCAL_PROVA: 'Local de prova',
+            OUTRO: 'Outro'
+        };
+
+        const state = {
+            usuario: null,
+            solicitacoes: [],
+            anexosPorSolicitacao: {},
+            arquivosSelecionados: []
+        };
+
+        function iniciais(nome) {
+            if (!nome) return 'US';
+            const partes = nome.trim().split(/\s+/);
+            if (partes.length === 1) return partes[0].substring(0, 2).toUpperCase();
+            return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[s]);
+        }
+
+        function fmtData(iso) {
+            if (!iso) return '—';
+            const valor = iso.length === 10 ? iso + 'T00:00:00' : iso;
+            return new Date(valor).toLocaleDateString('pt-BR', {
+                day: '2-digit', month: '2-digit', year: 'numeric'
+            });
+        }
+
+        function fmtTamanho(bytes) {
+            if (!bytes && bytes !== 0) return '';
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        function mostrarFeedback(texto, erro = false) {
+            const el = document.getElementById('feedbackSolicitacao');
+            if (!el) return;
+            el.textContent = texto;
+            el.className = erro ? 'portal-form-feedback pap-feedback-erro' : 'portal-form-feedback';
+        }
+
+        function validarArquivo(file) {
+            const nome = (file.name || '').toLowerCase();
+            const extValida = EXT_PERMITIDAS.some(ext => nome.endsWith(ext));
+            const mimeValido = TIPOS_PERMITIDOS.includes(file.type);
+            if (!extValida || !mimeValido) {
+                return `O arquivo "${file.name}" não é suportado. Envie apenas PDF, JPG ou PNG.`;
+            }
+            if (file.size > MAX_BYTES) {
+                return `O arquivo "${file.name}" excede o limite de 10 MB.`;
+            }
+            return null;
+        }
+
+        function renderizarArquivosSelecionados() {
+            const container = document.getElementById('listaArquivosSelecionados');
+            if (!state.arquivosSelecionados.length) {
+                container.innerHTML = '';
+                return;
+            }
+            container.innerHTML = state.arquivosSelecionados.map((file, idx) => `
+                <div class="pap-upload-item">
+                    <span><span aria-hidden="true">📎</span> ${escapeHtml(file.name)} (${fmtTamanho(file.size)})</span>
+                    <button type="button" class="pap-upload-remover" data-remover-idx="${idx}" title="Remover" aria-label="Remover ${escapeHtml(file.name)}">×</button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('[data-remover-idx]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.removerIdx);
+                    state.arquivosSelecionados.splice(idx, 1);
+                    renderizarArquivosSelecionados();
+                });
+            });
+        }
+
+        function adicionarArquivos(files) {
+            mostrarFeedback('');
+            for (const file of files) {
+                const erro = validarArquivo(file);
+                if (erro) {
+                    mostrarFeedback(erro, true);
+                    continue;
+                }
+                const duplicado = state.arquivosSelecionados.some(
+                    f => f.name === file.name && f.size === file.size
+                );
+                if (!duplicado) {
+                    state.arquivosSelecionados.push(file);
+                }
+            }
+            renderizarArquivosSelecionados();
+        }
+
+        async function carregarUsuario() {
+            try {
+                const r = await fetch('/auth/session', { credentials: 'include' });
+                if (!r.ok) return null;
+                state.usuario = await r.json();
+
+                document.getElementById('userName').textContent = state.usuario.nome || 'Aluno';
+                document.getElementById('userAvatar').textContent = iniciais(state.usuario.nome);
+                document.getElementById('userDetail').textContent = state.usuario.email || 'Dados não carregados';
+
+                return state.usuario;
+            } catch (e) {
+                console.error('Erro ao carregar usuário', e);
+                return null;
+            }
+        }
+
+        async function carregarNotificacoes() {
+            if (!state.usuario?.id) return;
+            try {
+                const r = await fetch(`/notificacoes/usuario/${state.usuario.id}/count`, {credentials: 'include'});
+                if (!r.ok) return;
+                const count = await r.json();
+                const badge = document.getElementById('badgeNotificacoes');
+                if (badge && count > 0) {
+                    badge.textContent = count > 9 ? '9+' : String(count);
+                    badge.style.display = '';
+                }
+            } catch (_) {
+            }
+        }
+
+        async function enviarAnexoParaSolicitacao(solicitacaoId, file) {
+            const formData = new FormData();
+            formData.append('arquivo', file);
+
+            const r = await fetch(`/solicitacoes/${solicitacaoId}/anexos`, {
+                method: 'POST',
+                credentials: 'include',
+                body: formData
+            });
+
+            if (!r.ok) {
+                const erro = await r.json().catch(() => ({}));
+                throw new Error(erro.message || `Erro ao enviar o anexo "${file.name}".`);
+            }
+            return r.json();
+        }
+
+        async function carregarAnexosSolicitacao(solicitacaoId) {
+            try {
+                const r = await fetch(`/solicitacoes/${solicitacaoId}/anexos`, {credentials: 'include'});
+                if (!r.ok) return [];
+                const lista = await r.json();
+                state.anexosPorSolicitacao[solicitacaoId] = lista;
+                return lista;
+            } catch (_) {
+                return [];
+            }
+        }
+
+        async function carregarSolicitacoes() {
+            const container = document.getElementById('listaMinhasSolicitacoes');
+            try {
+                const r = await fetch('/solicitacoes', {credentials: 'include'});
+                if (!r.ok) throw new Error('Falha ao carregar solicitações.');
+                state.solicitacoes = await r.json();
+
+                await Promise.allSettled(
+                    state.solicitacoes.map(s => carregarAnexosSolicitacao(s.id))
+                );
+
+                renderizarSolicitacoes();
+            } catch (err) {
+                container.innerHTML = `
+                    <div class="portal-empty">
+                        <b>Não foi possível carregar</b>
+                        <p>${escapeHtml(err.message || 'Tente novamente em instantes.')}</p>
+                    </div>`;
+            }
+        }
+
+        function renderizarSolicitacoes() {
+            const container = document.getElementById('listaMinhasSolicitacoes');
+            if (!state.solicitacoes.length) {
+                container.innerHTML = `
+                    <div class="portal-empty">
+                        <b>Nenhuma solicitação enviada</b>
+                        <p>Use o formulário acima para registrar seu primeiro pedido de adaptação acadêmica.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = state.solicitacoes.map(s => {
+                const info = STATUS_INFO[s.status] || {rotulo: s.status, classe: 'info'};
+                const anexos = state.anexosPorSolicitacao[s.id] || [];
+
+                const htmlAnexos = anexos.map(a => `
+                    <a class="pap-anexo-chip"
+                       href="/solicitacoes/${s.id}/anexos/${a.id}"
+                       target="_blank"
+                       download="${escapeHtml(a.nomeArquivo)}">
+                        <span aria-hidden="true">📎</span> ${escapeHtml(a.nomeArquivo)} (${fmtTamanho(a.tamanho)})
+                    </a>
+                `).join('');
+
+                const botaoAnexar = (s.status === 'ENVIADA' || s.status === 'PENDENTE_DOCUMENTACAO')
+                    ? `<label class="pap-anexar-mais">
+                           + Anexar arquivo
+                           <input type="file" data-anexar-sol-id="${s.id}"
+                                  accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                                  style="display:none">
+                       </label>`
+                    : '';
+
+                const blocoParecer = s.parecer
+                    ? `<div class="pap-parecer-card">
+                           <b>Parecer da equipe PAP:</b> ${escapeHtml(s.parecer)}
+                       </div>`
+                    : '';
+
+                return `
+                    <article class="portal-request-row" style="align-items:flex-start">
+                        <span class="portal-request-symbol">♧</span>
+                        <div class="portal-request-main">
+                            <div class="portal-request-title">
+                                <b>${escapeHtml(s.titulo)}</b>
+                                <span class="portal-pill ${info.classe}">${info.rotulo}</span>
+                                <span class="portal-muted">${escapeHtml(s.protocolo || '')}</span>
+                            </div>
+                            <p>${escapeHtml(s.justificativa)}</p>
+                            <small>
+                                Tipo: ${escapeHtml(TIPO_INFO[s.tipo] || s.tipo)} ·
+                                Enviada em ${fmtData(s.dataEnvio)} ·
+                                Prazo para parecer: ${fmtData(s.prazoParecer)}${s.atrasada ? ' <b style="color:var(--danger,#b42318)">(prazo vencido — a coordenação foi avisada)</b>' : ''}
+                            </small>
+                            ${blocoParecer}
+                            <div class="pap-anexos-box">
+                                ${htmlAnexos}
+                                ${botaoAnexar}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            container.querySelectorAll('[data-anexar-sol-id]').forEach(input => {
+                input.addEventListener('change', async () => {
+                    const file = input.files && input.files[0];
+                    if (!file) return;
+                    const erroValidacao = validarArquivo(file);
+                    if (erroValidacao) {
+                        alert(erroValidacao);
+                        input.value = '';
+                        return;
+                    }
+                    try {
+                        const solId = Number(input.dataset.anexarSolId);
+                        await enviarAnexoParaSolicitacao(solId, file);
+                        await carregarSolicitacoes();
+                    } catch (err) {
+                        alert(err.message || 'Erro ao anexar arquivo.');
+                    } finally {
+                        input.value = '';
+                    }
+                });
+            });
+        }
+
+        function ligarEventos() {
+            const inputAnexos = document.getElementById('anexosInput');
+            const dropZone = document.getElementById('dropZone');
+
+            inputAnexos.addEventListener('change', () => {
+                adicionarArquivos(Array.from(inputAnexos.files || []));
+                inputAnexos.value = '';
+            });
+
+            ['dragenter', 'dragover'].forEach(evt =>
+                dropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dropZone.classList.add('drag-over');
+                })
+            );
+            ['dragleave', 'drop'].forEach(evt =>
+                dropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dropZone.classList.remove('drag-over');
+                })
+            );
+            dropZone.addEventListener('drop', e => {
+                adicionarArquivos(Array.from(e.dataTransfer.files || []));
+            });
+
+            document.getElementById('btnLimparForm').addEventListener('click', () => {
+                state.arquivosSelecionados = [];
+                renderizarArquivosSelecionados();
+                mostrarFeedback('');
+            });
+
+            document.getElementById('formSolicitacao').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                mostrarFeedback('');
+
+                const titulo = document.getElementById('tituloSolicitacao').value.trim();
+                const tipo = document.getElementById('tipoSolicitacao').value;
+                const justificativa = document.getElementById('justificativaSolicitacao').value.trim();
+
+                if (!titulo || !tipo || !justificativa) {
+                    mostrarFeedback('Preencha título, tipo e justificativa antes de enviar.', true);
+                    return;
+                }
+
+                const btn = document.getElementById('btnEnviarSolicitacao');
+                btn.disabled = true;
+                btn.textContent = 'Enviando…';
+
+                try {
+                    const r = await fetch('/solicitacoes', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({titulo, tipo, justificativa})
+                    });
+
+                    if (!r.ok) {
+                        const erro = await r.json().catch(() => ({}));
+                        throw new Error(erro.message || 'Não foi possível enviar a solicitação.');
+                    }
+
+                    const criada = await r.json();
+
+                    if (state.arquivosSelecionados.length > 0) {
+                        btn.textContent = 'Enviando anexos…';
+                        let algumFalhou = false;
+                        for (const file of state.arquivosSelecionados) {
+                            try {
+                                await enviarAnexoParaSolicitacao(criada.id, file);
+                            } catch (errAnexo) {
+                                algumFalhou = true;
+                                console.error('Falha ao anexar', file.name, errAnexo);
+                            }
+                        }
+                        if (algumFalhou) {
+                            mostrarFeedback('Solicitação criada, mas alguns anexos falharam. Use "+ Anexar arquivo" para tentar novamente.', true);
+                        } else {
+                            mostrarFeedback('Solicitação enviada com sucesso! Protocolo: ' + (criada.protocolo || criada.id));
+                        }
+                    } else {
+                        mostrarFeedback('Solicitação enviada com sucesso! Protocolo: ' + (criada.protocolo || criada.id));
+                    }
+
+                    document.getElementById('formSolicitacao').reset();
+                    state.arquivosSelecionados = [];
+                    renderizarArquivosSelecionados();
+                    await carregarSolicitacoes();
+                } catch (err) {
+                    mostrarFeedback(err.message || 'Erro ao enviar solicitação.', true);
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Enviar solicitação';
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            ligarEventos();
+            const u = await carregarUsuario();
+            if (!u) return;
+
+            await Promise.allSettled([
+                carregarSolicitacoes(),
+                carregarNotificacoes()
+            ]);
+        });
+    })();
+</script>
+<script src="/js/ui.js"></script>
+</body>
+</html>

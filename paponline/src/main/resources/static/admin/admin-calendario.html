@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PAP Online | Calendário acadêmico</title>
+  <script src="/js/aparencia-boot.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/portais.css">
+  <link rel="stylesheet" href="/css/paletas.css">
+  <style>
+    .pap-loading-overlay{position:fixed;inset:0;background:var(--surface-alt);z-index:99999;display:grid;place-items:center;color:var(--muted);font:500 13px Inter,Arial,sans-serif}
+    .adm-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+    .adm-card h2{margin:0 0 4px;font-size:15px;color:var(--text)}
+    .adm-card > p{margin:0 0 14px;font-size:12px;color:var(--muted);line-height:1.55}
+    .adm-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}
+    .adm-form{display:grid;gap:10px}
+    .adm-form label{display:grid;gap:5px;font-size:11.5px;font-weight:600;color:var(--text)}
+    .adm-card .adm-form input:not([type=checkbox]):not([type=radio]),.adm-card .adm-form select,.adm-card .adm-form textarea{width:100%;min-width:0;box-sizing:border-box;height:38px;min-height:0;margin:0;border:1px solid var(--line);border-radius:8px;padding:0 11px;background:var(--field);color:var(--text);font:500 12.5px Inter,Arial,sans-serif}
+    .adm-card .adm-form textarea{height:auto;min-height:90px;padding:9px 11px;resize:vertical}
+    .adm-linha > label{min-width:0}
+    .adm-form input:focus-visible,.adm-form select:focus-visible,.adm-form textarea:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+    .adm-linha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .adm-btn{height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;font:600 12px Inter,Arial,sans-serif;cursor:pointer}
+    .adm-btn.sec{background:var(--surface);color:var(--blue)}
+    .adm-btn.perigo{background:var(--surface);color:var(--danger);border-color:var(--danger)}
+    .adm-btn:disabled{opacity:.6;cursor:not-allowed}
+    .adm-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    .adm-tabela{width:100%;border-collapse:collapse;font-size:12.5px}
+    .adm-tabela th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+    .adm-tabela td{padding:10px;border-bottom:1px solid var(--line);color:var(--text);vertical-align:top}
+    .adm-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px}
+    .adm-tag.FERIADO{background:var(--danger-bg);color:var(--danger)}
+    .adm-tag.RECESSO{background:var(--warning-bg);color:var(--warning)}
+    .adm-tag.PONTO_FACULTATIVO,.adm-tag.OUTRO{background:var(--info-bg);color:var(--info)}
+    .adm-tag.ABERTA{background:var(--info-bg);color:var(--info)}
+    .adm-tag.EM_ANDAMENTO{background:var(--warning-bg);color:var(--warning)}
+    .adm-tag.CONCLUIDA{background:var(--success-bg);color:var(--success)}
+    .adm-tag.RECUSADA{background:var(--danger-bg);color:var(--danger)}
+    .adm-tag.vencida{background:var(--danger);color:#fff}
+    .adm-vazio{padding:30px 10px;text-align:center;color:var(--muted);font-size:12.5px}
+    .adm-filtros{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+    .adm-filtros select{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--field);color:var(--text);font:600 12px Inter,Arial,sans-serif}
+    .adm-acoes-linha{display:flex;gap:6px;flex-wrap:wrap}
+    .adm-tabela .adm-btn{height:30px;padding:0 10px;font-size:11.5px}
+    @media(max-width:900px){.adm-grid{grid-template-columns:1fr}.adm-linha{grid-template-columns:1fr}}
+  </style>
+</head>
+<body class="portal-body">
+<div class="pap-loading-overlay" id="papLoadingOverlay">Carregando…</div>
+
+<div class="portal-app">
+
+  <aside class="portal-sidebar">
+    <div class="portal-brand">
+      <span class="portal-brand-mark">PAP</span>
+      <strong>PAP Online</strong>
+    </div>
+    <nav class="portal-navigation" aria-label="Menu principal">
+      <a class="portal-nav-link" href="/admin/admin-inicial.html">
+        <span class="portal-nav-icon" data-icon="home"></span><span>Início</span>
+      </a>
+      <a class="portal-nav-link" href="/admin/admin-profissionais.html">
+        <span class="portal-nav-icon">♙</span><span>Profissionais</span>
+      </a>
+      <a class="portal-nav-link" href="/admin/admin-alunos.html">
+        <span class="portal-nav-icon">♧</span><span>Alunos</span>
+      </a>
+      <a class="portal-nav-link" href="/admin/admin-mensagens.html">
+        <span class="portal-nav-icon">✉</span><span>Mensagens</span>
+      </a>
+      <a class="portal-nav-link" href="/admin/admin-relatorios.html">
+        <span class="portal-nav-icon">▤</span><span>Relatórios</span>
+      </a>
+      <a class="portal-nav-link active" href="/admin/admin-calendario.html">
+        <span class="portal-nav-icon" data-icon="calendar"></span><span>Calendário</span>
+      </a>
+      <a class="portal-nav-link" href="/admin/admin-lgpd.html">
+        <span class="portal-nav-icon" data-icon="document"></span><span>LGPD</span>
+      </a>
+      <a class="portal-nav-link" href="/admin/admin-notificacoes.html">
+        <span class="portal-nav-icon">♢</span><span>Notificações</span>
+      </a>
+      <a class="portal-nav-link" href="/admin/admin-perfil.html">
+        <span class="portal-nav-icon" data-icon="user"></span><span>Perfil</span>
+      </a>
+    </nav>
+    <button class="portal-exit" type="button" data-role-logout>
+      <span class="portal-nav-icon" data-icon="logout"></span><span>Sair</span>
+    </button>
+  </aside>
+
+  <main class="portal-main">
+    <header class="portal-topbar">
+      <div class="portal-heading">
+        <h1>Calendário acadêmico</h1>
+        <p>Feriados, recessos e pontos facultativos que bloqueiam a agenda do PAP.</p>
+      </div>
+      <div class="portal-top-actions">
+        <div class="portal-user-chip">
+          <span class="portal-avatar" id="userAvatar">US</span>
+          <span>
+            <b id="userName">Usuário</b>
+            <small id="userDetail">Dados não carregados</small>
+          </span>
+        </div>
+        <button class="portal-notification" type="button" aria-label="Notificações">
+          ♧<i id="badgeNotificacoes" style="display:none">0</i>
+        </button>
+      </div>
+    </header>
+
+    <section class="portal-content">
+      <div class="adm-grid">
+        <section class="adm-card">
+          <h2 id="tituloFormCal">Bloquear data</h2>
+          <p>Feriados e recessos bloqueiam automaticamente os horários livres dos profissionais e não contam
+             como dias úteis no prazo das solicitações (RGN13/RGN16).</p>
+          <form class="adm-form" id="formCalendario" novalidate>
+            <div class="adm-linha">
+              <label>Data inicial<input type="date" id="calInicio" required></label>
+              <label>Data final<input type="date" id="calFim"></label>
+            </div>
+            <label>Descrição<input id="calDescricao" maxlength="160" placeholder="Ex.: Recesso acadêmico 2026.2" required></label>
+            <label>Tipo
+              <select id="calTipo">
+                <option value="FERIADO">Feriado</option>
+                <option value="RECESSO">Recesso acadêmico</option>
+                <option value="PONTO_FACULTATIVO">Ponto facultativo</option>
+                <option value="OUTRO">Outro</option>
+              </select>
+            </label>
+            <div class="adm-acoes-linha">
+              <button type="submit" class="adm-btn" id="btnSalvarCal">Adicionar ao calendário</button>
+              <button type="button" class="adm-btn sec" id="btnCancelarCal" hidden>Cancelar edição</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="adm-card">
+          <div class="adm-filtros">
+            <h2 style="margin:0;flex:1">Calendário acadêmico</h2>
+            <label class="sr-only" for="calAno">Ano</label>
+            <select id="calAno"></select>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="adm-tabela">
+              <thead><tr><th>Período</th><th>Descrição</th><th>Tipo</th><th style="width:150px">Ações</th></tr></thead>
+              <tbody id="tabelaCalendario"><tr><td colspan="4" class="adm-vazio">Carregando…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="portal-info-box" style="margin-top:14px">As datas iniciais seguem os feriados nacionais, do Ceará e de Fortaleza.
+             Confira e complete com os recessos do calendário acadêmico oficial da Unifor.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="/js/api-config.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/portais.js"></script>
+<script src="/js/notificacoes.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  function set(id, v) { const el = $(id); if (el) el.textContent = v; }
+  function escapeHtml(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  }
+  function iniciais(nome) {
+    const p = String(nome || 'US').trim().split(/\s+/);
+    return (p.length === 1 ? p[0].slice(0, 2) : p[0][0] + p[p.length - 1][0]).toUpperCase();
+  }
+  function fmtData(iso) {
+    if (!iso) return '—';
+    const d = new Date(String(iso).length === 10 ? iso + 'T00:00:00' : iso);
+    return d.toLocaleDateString('pt-BR');
+  }
+  function toast(msg, tipo) { if (window.PAPUI && window.PAPUI.toast) window.PAPUI.toast(msg, tipo); else alert(msg); }
+  async function erroDe(r, padrao) { try { const b = await r.json(); return b.message || padrao; } catch (_) { return padrao; } }
+  async function carregarUsuario() {
+    const r = await fetch('/auth/session', { credentials: 'include' });
+    if (!r.ok) return null;
+    const u = await r.json();
+    set('userName', u.nome || 'Administrador');
+    set('userDetail', u.email || '');
+    $('userAvatar').textContent = iniciais(u.nome);
+    try {
+      const n = await (await fetch(`/notificacoes/usuario/${u.id}/count`, { credentials: 'include' })).json();
+      if (n > 0) { $('badgeNotificacoes').textContent = n > 9 ? '9+' : String(n); $('badgeNotificacoes').style.display = ''; }
+    } catch (_) {}
+    return u;
+  }
+  const TIPOS = { FERIADO: 'Feriado', RECESSO: 'Recesso', PONTO_FACULTATIVO: 'Ponto facultativo', OUTRO: 'Outro' };
+  let datas = [];
+  let editando = null;
+  const anoAtual = new Date().getFullYear();
+
+  function periodo(d) {
+    return d.dataInicio === d.dataFim ? fmtData(d.dataInicio) : `${fmtData(d.dataInicio)} a ${fmtData(d.dataFim)}`;
+  }
+
+  async function carregar() {
+    const r = await fetch('/calendario', { credentials: 'include' });
+    datas = r.ok ? await r.json() : [];
+    const anos = [...new Set(datas.flatMap(d => [Number(d.dataInicio.slice(0, 4)), Number(d.dataFim.slice(0, 4))]).concat([anoAtual]))].sort();
+    const sel = $('calAno');
+    const atual = sel.value || String(anoAtual);
+    sel.innerHTML = anos.map(a => `<option value="${a}">${a}</option>`).join('');
+    sel.value = anos.includes(Number(atual)) ? atual : String(anoAtual);
+    renderizar();
+  }
+
+  function renderizar() {
+    const ano = Number($('calAno').value);
+    const lista = datas.filter(d => Number(d.dataInicio.slice(0, 4)) === ano || Number(d.dataFim.slice(0, 4)) === ano);
+    const tbody = $('tabelaCalendario');
+    if (!lista.length) { tbody.innerHTML = '<tr><td colspan="4" class="adm-vazio">Nenhuma data bloqueada neste ano.</td></tr>'; return; }
+    tbody.innerHTML = lista.map(d => `
+      <tr>
+        <td>${periodo(d)}</td>
+        <td>${escapeHtml(d.descricao)}</td>
+        <td><span class="adm-tag ${escapeHtml(d.tipo)}">${TIPOS[d.tipo] || escapeHtml(d.tipo)}</span></td>
+        <td><div class="adm-acoes-linha">
+          <button type="button" class="adm-btn sec" data-editar="${d.id}">Editar</button>
+          <button type="button" class="adm-btn perigo" data-excluir="${d.id}">Remover</button>
+        </div></td>
+      </tr>`).join('');
+    tbody.querySelectorAll('[data-editar]').forEach(b => b.addEventListener('click', () => editar(Number(b.dataset.editar))));
+    tbody.querySelectorAll('[data-excluir]').forEach(b => b.addEventListener('click', () => excluir(Number(b.dataset.excluir))));
+  }
+
+  function editar(id) {
+    const d = datas.find(x => x.id === id);
+    if (!d) return;
+    editando = id;
+    $('calInicio').value = d.dataInicio;
+    $('calFim').value = d.dataFim;
+    $('calDescricao').value = d.descricao;
+    $('calTipo').value = d.tipo;
+    set('tituloFormCal', 'Editar data bloqueada');
+    set('btnSalvarCal', 'Salvar alterações');
+    $('btnCancelarCal').hidden = false;
+    $('calDescricao').focus();
+  }
+
+  function limpar() {
+    editando = null;
+    $('formCalendario').reset();
+    set('tituloFormCal', 'Bloquear data');
+    set('btnSalvarCal', 'Adicionar ao calendário');
+    $('btnCancelarCal').hidden = true;
+  }
+
+  async function salvar(e) {
+    e.preventDefault();
+    const corpo = {
+      dataInicio: $('calInicio').value,
+      dataFim: $('calFim').value || $('calInicio').value,
+      descricao: $('calDescricao').value.trim(),
+      tipo: $('calTipo').value
+    };
+    if (!corpo.dataInicio || !corpo.descricao) { toast('Informe a data inicial e a descrição.', 'erro'); return; }
+    const btn = $('btnSalvarCal');
+    btn.disabled = true;
+    try {
+      const r = await fetch(editando ? `/calendario/${editando}` : '/calendario', {
+        method: editando ? 'PUT' : 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo)
+      });
+      if (!r.ok) throw new Error(await erroDe(r, 'Não foi possível salvar.'));
+      const salvo = await r.json();
+      let msg = 'Calendário atualizado.';
+      if (salvo.horariosBloqueados) msg += ` ${salvo.horariosBloqueados} horário(s) livre(s) foram bloqueados.`;
+      if (salvo.atendimentosAfetados) msg += ` Atenção: ${salvo.atendimentosAfetados} atendimento(s) já agendado(s) nessas datas — avise os profissionais.`;
+      toast(msg, salvo.atendimentosAfetados ? 'aviso' : 'sucesso');
+      limpar();
+      $('calAno').value = corpo.dataInicio.slice(0, 4);
+      await carregar();
+    } catch (err) {
+      toast(err.message, 'erro');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function excluir(id) {
+    const d = datas.find(x => x.id === id);
+    if (!d || !confirm(`Remover "${d.descricao}" do calendário? Os horários bloqueados por essa data serão liberados.`)) return;
+    const r = await fetch(`/calendario/${id}`, { method: 'DELETE', credentials: 'include' });
+    if (!r.ok) { toast(await erroDe(r, 'Não foi possível remover.'), 'erro'); return; }
+    toast('Data removida e horários liberados.', 'sucesso');
+    await carregar();
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    $('formCalendario').addEventListener('submit', salvar);
+    $('btnCancelarCal').addEventListener('click', limpar);
+    $('calAno').addEventListener('change', renderizar);
+    try {
+      const u = await carregarUsuario();
+      if (!u) return;
+      await carregar();
+    } finally {
+      const o = $('papLoadingOverlay'); if (o) o.style.display = 'none';
+    }
+  });
+})();
+</script>
+<script src="/js/ui.js"></script>
+</body>
+</html>

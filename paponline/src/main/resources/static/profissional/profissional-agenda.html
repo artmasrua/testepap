@@ -1,0 +1,1535 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PAP Online | Minha agenda</title>
+    <script src="/js/aparencia-boot.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/portais.css">
+    <link rel="stylesheet" href="/css/paletas.css">
+    <style>
+        .pap-loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--surface-alt, #f7f9fc);
+            z-index: 99999;
+            display: grid;
+            place-items: center;
+            color: var(--muted, #667085);
+            font: 500 13px Inter, Arial, sans-serif;
+            letter-spacing: .2px;
+        }
+
+        .agenda-semana {
+            display: grid;
+            grid-template-columns:repeat(7, minmax(0, 1fr));
+            gap: 8px;
+            padding: 14px 18px;
+            background: var(--surface, #fff);
+            border: 1px solid var(--portal-line);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .agenda-dia {
+            min-width: 64px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 10px 6px;
+            border: 1px solid var(--line, #e0e7f1);
+            border-radius: 10px;
+            background: var(--surface-alt, #f6f8fc);
+            cursor: pointer;
+            font-family: inherit;
+            color: var(--text, #34415a);
+            transition: all .15s;
+        }
+
+        .agenda-dia:hover { border-color: var(--accent-soft, #7ba1f5); background: var(--surface-alt, #f7faff); }
+        .agenda-dia.selecionado { background: var(--blue, #2059dc); border-color: var(--blue, #2059dc); color: #fff; }
+        .agenda-dia.hoje:not(.selecionado) { border-color: var(--blue, #2059dc); }
+
+        .agenda-dia-nome {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            color: var(--muted, #98a3b5);
+        }
+        .agenda-dia.selecionado .agenda-dia-nome { color: rgba(255, 255, 255, .85); }
+        .agenda-dia-num { font-size: 17px; font-weight: 700; line-height: 1; }
+
+        .agenda-dia-badge {
+            font-size: 9px;
+            font-weight: 700;
+            background: var(--blue, #2059dc);
+            color: #fff;
+            border-radius: 99px;
+            padding: 1px 6px;
+            min-width: 18px;
+            text-align: center;
+        }
+        .agenda-dia.selecionado .agenda-dia-badge { background: rgba(255, 255, 255, .25); }
+        .agenda-dia-badge.vazio { visibility: hidden; }
+
+        .agenda-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .agenda-nav { display: flex; align-items: center; gap: 8px; }
+
+        .agenda-nav-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: var(--surface, #fff);
+            border: 1px solid var(--line, #dfe6f1);
+            color: var(--muted, #64738d);
+            cursor: pointer;
+            font-size: 14px;
+            transition: border-color .15s;
+        }
+        .agenda-nav-btn:hover { border-color: var(--accent-soft, #7ba1f5); color: var(--blue, #2059dc); }
+
+        .agenda-mes {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--portal-text);
+            text-transform: capitalize;
+            min-width: 160px;
+            text-align: center;
+        }
+
+        .agenda-filtros select {
+            height: 34px;
+            padding: 0 11px;
+            border: 1px solid var(--line, #dfe6f1);
+            border-radius: 8px;
+            background: var(--surface, #fff);
+            font: 600 11px Inter, Arial, sans-serif;
+            color: var(--text, #34415a);
+            cursor: pointer;
+        }
+
+        .agenda-stats {
+            display: grid;
+            grid-template-columns:repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .agenda-stat {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--surface, #fff);
+            border: 1px solid var(--portal-line);
+            border-radius: 12px;
+        }
+
+        .agenda-stat-ico {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+        .agenda-stat-ico.blue { background: var(--info-bg, #e8f0ff); color: var(--blue, #2059dc); }
+        .agenda-stat-ico.green { background: var(--success-bg, #e5f6ef); color: var(--success, #0b8b61); }
+        .agenda-stat-ico.orange { background: var(--warning-bg, #fff1df); color: var(--warning, #c35b0b); }
+        .agenda-stat small { display: block; font-size: 10px; color: var(--muted, #7e8ba2); margin-bottom: 3px; }
+        .agenda-stat strong { font-size: 20px; color: var(--portal-text); line-height: 1; }
+
+        .agenda-atendimento {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 16px 18px;
+            border: 1px solid var(--portal-line);
+            border-radius: 11px;
+            background: var(--surface, #fff);
+            margin-bottom: 10px;
+        }
+        .agenda-atendimento:last-child { margin-bottom: 0; }
+
+        .agenda-atendimento-main { display: flex; align-items: center; gap: 16px; }
+
+        .agenda-atendimento-hora {
+            min-width: 74px;
+            text-align: center;
+            border-right: 1px solid var(--line, #e4eaf2);
+            padding-right: 16px;
+        }
+        .agenda-atendimento-hora b { display: block; font-size: 16px; color: var(--blue2, #1749a9); line-height: 1.1; }
+        .agenda-atendimento-hora small { display: block; font-size: 10px; color: var(--muted, #7e8ba2); margin-top: 3px; }
+
+        .agenda-atendimento-info { flex: 1; min-width: 0; }
+        .agenda-atendimento-info strong { display: block; font-size: 13px; color: var(--portal-text); margin-bottom: 3px; }
+        .agenda-atendimento-info small { display: block; font-size: 11px; color: var(--muted, #7e8ba2); line-height: 1.4; }
+
+        .agenda-atendimento-acoes {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            padding-top: 12px;
+            border-top: 1px dashed var(--line, #e4eaf2);
+        }
+
+        .pap-acao {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 18px;
+            box-sizing: border-box;
+            border-radius: 9px;
+            border: 1.5px solid transparent;
+            font: 700 12px Inter, Arial, sans-serif;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all .15s;
+        }
+        .pap-acao:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(32, 89, 220, .20); }
+        .pap-acao--finalizar { background: var(--blue, #2059dc); color: #fff; border-color: var(--blue, #2059dc); }
+        .pap-acao--finalizar:hover { background: var(--blue2, #1a4dc4); border-color: var(--blue2, #1a4dc4); }
+        .pap-acao--falta { background: #fff8e6; color: var(--warning, #8a5a00); border-color: #f5d67a; }
+        .pap-acao--falta:hover { background: #fff0cc; border-color: #e5c160; }
+        .pap-acao--cancelar { background: var(--surface, #fff); color: var(--danger, #b42318); border-color: var(--danger-border, #f7c9c4); }
+        .pap-acao--cancelar:hover { background: var(--danger-bg, #fdecea); border-color: #eab1a9; }
+
+        .pap-status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 11px;
+            border-radius: 99px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .pap-status-pill.info { background: var(--info-bg, #eaf1ff); color: var(--blue, #2059dc); }
+        .pap-status-pill.success { background: var(--success-bg, #e5f6ef); color: var(--success, #0b8b61); }
+        .pap-status-pill.danger { background: var(--danger-bg, #ffeae8); color: var(--danger, #d42f26); }
+        .pap-status-pill.warning { background: var(--warning-bg, #fff1df); color: var(--warning, #c35b0b); }
+
+        .agenda-empty {
+            padding: 32px 20px;
+            text-align: center;
+            border: 1px dashed var(--line, #dfe6f1);
+            border-radius: 10px;
+            background: var(--surface-alt, #fbfcfe);
+            color: var(--muted, #75829c);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .agenda-empty b { display: block; color: var(--text, #34415a); font-size: 13px; margin-bottom: 5px; }
+
+        /* ===== HORÁRIOS PUBLICADOS ===== */
+        .horario-grupo { margin-bottom: 14px; }
+        .horario-grupo:last-child { margin-bottom: 0; }
+
+        .horario-grupo-header {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--portal-text);
+            margin-bottom: 8px;
+            text-transform: capitalize;
+        }
+
+        .horario-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border: 1px solid var(--portal-line);
+            border-radius: 10px;
+            background: var(--surface, #fff);
+            margin-bottom: 6px;
+        }
+        .horario-card:last-child { margin-bottom: 0; }
+
+        .horario-card-info { flex: 1; min-width: 0; }
+        .horario-hora { font-size: 13px; font-weight: 700; color: var(--blue2, #1749a9); }
+        .horario-motivo { font-size: 11px; color: var(--muted, #7e8ba2); margin-top: 3px; line-height: 1.4; }
+
+        .horario-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 99px;
+            white-space: nowrap;
+        }
+        .horario-badge.disponivel { background: var(--success-bg, #e5f6ef); color: var(--success, #0b6b4a); }
+        .horario-badge.bloqueado { background: var(--warning-bg, #fff1df); color: var(--warning, #8a5a00); }
+        .horario-badge.reservado { background: var(--info-bg, #eaf1ff); color: var(--blue, #2059dc); }
+
+        .horario-acoes { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        .horario-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--line, #dfe6f1);
+            border-radius: 7px;
+            background: var(--surface, #fff);
+            color: var(--muted, #64738d);
+            font: 700 11px Inter, Arial, sans-serif;
+            cursor: pointer;
+            transition: all .15s;
+        }
+        .horario-btn:hover { border-color: var(--accent-soft, #7ba1f5); color: var(--blue, #2059dc); }
+        .horario-btn.danger:hover { border-color: var(--danger-border, #f7c9c4); color: var(--danger, #d42f26); }
+        .horario-btn.warning:hover { border-color: #f5d67a; color: var(--warning, #8a5a00); }
+
+        .horario-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+        .horario-form label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text, #3b4860);
+            display: block;
+        }
+        .horario-form input,
+        .horario-form textarea {
+            display: block;
+            width: 100%;
+            margin-top: 5px;
+            padding: 9px 11px;
+            border: 1px solid var(--line, #dfe6f1);
+            border-radius: 8px;
+            background: var(--surface-alt, #f8faff);
+            font: 400 12px Inter, Arial, sans-serif;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .horario-form input:focus,
+
+        .horario-form select {
+            display: block;
+            width: 100%;
+            margin-top: 5px;
+            padding: 9px 11px;
+            border: 1px solid var(--line, #dfe6f1);
+            border-radius: 8px;
+            background: var(--surface-alt, #f8faff);
+            font: 400 12px Inter, Arial, sans-serif;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .horario-form select:focus {
+            border-color: var(--accent-soft, #7da3f7);
+            background: var(--surface, #fff);
+        }
+        .horario-form textarea:focus {
+            border-color: var(--accent-soft, #7da3f7);
+            background: var(--surface, #fff);
+        }
+        .horario-form .span-3 { grid-column: 1 / -1; }
+
+        @media (max-width: 760px) {
+            .horario-form { grid-template-columns: 1fr; }
+            .horario-card { flex-wrap: wrap; }
+        }
+
+        /* ===== MODAL (existente, mantido) ===== */
+        .pap-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, .55);
+            backdrop-filter: blur(2px);
+            display: grid;
+            place-items: center;
+            padding: 16px;
+            z-index: 99999;
+            animation: papFade .18s ease;
+        }
+        @keyframes papFade { from { opacity: 0 } to { opacity: 1 } }
+
+        .pap-modal {
+            background: var(--surface, #fff);
+            width: min(500px, 100%);
+            max-height: 90vh;
+            border-radius: 14px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .30);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: papSlide .20s ease;
+        }
+        @keyframes papSlide {
+            from { opacity: 0; transform: translateY(8px) scale(.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .pap-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--line, #e4eaf2);
+        }
+        .pap-modal-header h3 { margin: 0; font-size: 15px; color: var(--text-strong, #1f2937); font-weight: 700; }
+
+        .pap-modal-close {
+            background: none;
+            border: 0;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+            color: var(--muted, #6b7280);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+        .pap-modal-close:hover { background: var(--surface-alt, #f1f4f9); }
+
+        .pap-modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+
+        .pap-modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 14px 20px;
+            border-top: 1px solid var(--line, #e4eaf2);
+            background: #fafbfd;
+        }
+
+        .pap-modal-btn {
+            min-height: 40px;
+            padding: 0 18px;
+            border-radius: 8px;
+            border: 0;
+            font: 700 12px Inter, Arial, sans-serif;
+            cursor: pointer;
+        }
+        .pap-modal-btn[disabled] { opacity: .55; cursor: not-allowed; }
+        .pap-modal-btn--ghost { background: #eef1f6; color: var(--text-strong, #374151); }
+        .pap-modal-btn--ghost:hover:not([disabled]) { background: #e2e7f0; }
+        .pap-modal-btn--primary { background: var(--blue, #2059dc); color: #fff; }
+        .pap-modal-btn--primary:hover:not([disabled]) { background: var(--blue2, #1a4dc4); }
+        .pap-modal-btn--danger { background: #c82333; color: #fff; }
+        .pap-modal-btn--danger:hover:not([disabled]) { background: #a81c2a; }
+
+        .pap-modal-text { font-size: 13px; color: var(--text-strong, #374151); line-height: 1.55; margin: 0 0 12px; }
+
+        .pap-modal-info {
+            background: var(--surface-alt, #f7faff);
+            border: 1px solid #d6e3fb;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+        }
+        .pap-modal-info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 12px;
+            padding: 5px 0;
+        }
+        .pap-modal-info-row + .pap-modal-info-row {
+            border-top: 1px dashed #d6e3fb;
+            margin-top: 5px;
+            padding-top: 10px;
+        }
+        .pap-modal-info-label { color: var(--muted, #6b7280); font-weight: 500; }
+        .pap-modal-info-value { color: var(--text-strong, #1f2937); font-weight: 600; text-align: right; }
+
+        .pap-modal-warning {
+            background: #fff8e6;
+            border: 1px solid #f5d67a;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+        .pap-modal-warning b { display: block; color: var(--warning, #8a5a00); margin-bottom: 4px; font-size: 12px; }
+        .pap-modal-warning p { margin: 0; font-size: 12px; color: #6b4d00; line-height: 1.5; }
+
+        @media (max-width: 760px) {
+            .agenda-semana { grid-template-columns:repeat(7, 64px); }
+            .agenda-stats { grid-template-columns:1fr; }
+            .agenda-atendimento-main { flex-wrap: wrap; }
+            .agenda-atendimento-hora {
+                border-right: 0;
+                border-bottom: 1px solid var(--line, #e4eaf2);
+                padding-right: 0;
+                padding-bottom: 10px;
+                width: 100%;
+                text-align: left;
+            }
+            .agenda-atendimento-acoes { justify-content: stretch; }
+            .pap-acao { flex: 1; }
+        }
+    </style>
+</head>
+<body class="pro-body">
+<div class="pap-loading-overlay" id="papLoadingOverlay">Carregando…</div>
+
+<aside class="pro-sidebar">
+    <div class="pro-brand">
+        <span>PAP</span>
+        <b>PAP Online</b>
+    </div>
+    <nav>
+        <a class="side-link" href="/profissional/profissional-inicial.html">
+            <span class="nav-ico" data-icon="home"></span>Início
+        </a>
+        <a class="side-link selected" href="/profissional/profissional-agenda.html">
+            <span class="nav-ico">▣</span>Agenda
+        </a>
+        <a class="side-link" href="/profissional/profissional-prontuario.html"><span class="nav-ico" data-icon="document"></span>Prontuários</a>
+        <a class="side-link" href="/profissional/profissional-mensagens.html">
+            <span class="nav-ico">▢</span>Mensagens
+        </a>
+        <a class="side-link" href="/profissional/profissional-solicitacoes.html">
+            <span class="nav-ico">♧</span>Solicitações
+        </a>
+        <a class="side-link" href="/profissional/profissional-perfil.html">
+            <span class="nav-ico">♙</span>Perfil
+        </a>
+    </nav>
+    <button class="exit-link" type="button" data-role-logout>
+        <span class="nav-ico" data-icon="logout"></span> Sair
+    </button>
+</aside>
+
+<main class="pro-main">
+
+    <header class="pro-header">
+        <div>
+            <h1>Minha agenda</h1>
+            <p id="dataAtual">—</p>
+        </div>
+        <div class="pro-user">
+            <span class="avatar" id="userAvatar">—</span>
+            <div>
+                <b id="userName">Usuário</b>
+                <small id="userDetail">Dados não carregados</small>
+            </div>
+        </div>
+        <button class="bell" type="button" aria-label="Notificações">
+            ♧<i id="badgeNotificacoes" style="display:none">0</i>
+        </button>
+    </header>
+
+    <div class="pro-content">
+
+        <div class="agenda-semana" id="agendaSemana"></div>
+
+        <div class="agenda-toolbar">
+            <div class="agenda-nav">
+                <button type="button" class="agenda-nav-btn" id="btnSemanaAnterior">‹</button>
+                <span class="agenda-mes" id="agendaMesAtual">—</span>
+                <button type="button" class="agenda-nav-btn" id="btnProximaSemana">›</button>
+            </div>
+            <div class="agenda-filtros">
+                <select id="filtroStatus">
+                    <option value="all">Todos os status</option>
+                    <option value="AGENDADO">Agendados</option>
+                    <option value="CONFIRMADO">Confirmados</option>
+                    <option value="REALIZADO">Realizados</option>
+                    <option value="CANCELADO">Cancelados</option>
+                    <option value="FALTA">Faltas</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="agenda-stats">
+            <article class="agenda-stat">
+                <span class="agenda-stat-ico blue">▦</span>
+                <div><small>Atendimentos do dia</small><strong id="statDia">—</strong></div>
+            </article>
+            <article class="agenda-stat">
+                <span class="agenda-stat-ico orange">◷</span>
+                <div><small>Próximos</small><strong id="statProximos">—</strong></div>
+            </article>
+            <article class="agenda-stat">
+                <span class="agenda-stat-ico green">✓</span>
+                <div><small>Finalizados</small><strong id="statFinalizados">—</strong></div>
+            </article>
+        </div>
+
+        <section class="pro-panel">
+            <div class="pro-panel-head">
+                <div>
+                    <h2>Atendimentos de <span id="diaSelecionadoLabel">hoje</span></h2>
+                    <p>Finalize, registre falta ou cancele cada atendimento.</p>
+                </div>
+            </div>
+            <div id="listaAtendimentos">
+                <div class="agenda-empty"><b>Carregando…</b>Buscando atendimentos.</div>
+            </div>
+        </section>
+
+        <!-- ============ MEUS HORÁRIOS PUBLICADOS ============ -->
+        <section class="pro-panel" style="margin-top:20px">
+            <div class="pro-panel-head">
+                <div>
+                    <h2>Meus horários publicados</h2>
+                    <p>Publique, edite ou bloqueie horários para agendamento.</p>
+                </div>
+                <button type="button" class="pap-acao pap-acao--finalizar" id="btnNovoHorario">
+                    + Adicionar horário
+                </button>
+            </div>
+            <div id="listaHorarios">
+                <div class="agenda-empty"><b>Carregando…</b>Buscando horários.</div>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+<script src="/js/api-config.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/pro.js"></script>
+<script src="/js/notificacoes.js"></script>
+
+<script>
+    (function () {
+        'use strict';
+
+        const state = {
+            usuario: null,
+            atendimentos: [],
+            alunosCache: {},
+            diaSelecionado: null,
+            inicioSemana: null,
+            selecaoDiaManual: false,
+            atualizacaoEmAndamento: false,
+            filtroStatus: 'all',
+            horarios: []
+        };
+
+        const STATUS_INFO = {
+            AGENDADO: {rotulo: 'Agendado', classe: 'info'},
+            CONFIRMADO: {rotulo: 'Confirmado', classe: 'success'},
+            REALIZADO: {rotulo: 'Realizado', classe: 'success'},
+            CANCELADO: {rotulo: 'Cancelado', classe: 'danger'},
+            FALTA: {rotulo: 'Falta', classe: 'warning'}
+        };
+
+        function set(id, valor) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = valor;
+        }
+
+        function iniciais(nome) {
+            if (!nome) return 'US';
+            const partes = nome.trim().split(/\s+/);
+            if (partes.length === 1) return partes[0].substring(0, 2).toUpperCase();
+            return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[s]);
+        }
+
+        function isoDia(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const dia = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${dia}`;
+        }
+
+        function mesmoDia(a, b) {
+            return a.getFullYear() === b.getFullYear()
+                && a.getMonth() === b.getMonth()
+                && a.getDate() === b.getDate();
+        }
+
+        function segundaDaSemana(d) {
+            const copia = new Date(d);
+            copia.setHours(0, 0, 0, 0);
+            const diaSemana = copia.getDay();
+            const offset = diaSemana === 0 ? -6 : 1 - diaSemana;
+            copia.setDate(copia.getDate() + offset);
+            return copia;
+        }
+
+        // O backend envia LocalDateTime (sem fuso). Interpretamos os componentes
+        // como horário local do PAP para não deslocar o dia em navegadores com outro fuso.
+        function dataHoraLocalPAP(valor) {
+            const texto = String(valor || '');
+            const partes = texto.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?/);
+            if (!partes) return new Date(valor);
+            const milissegundos = partes[7] ? Math.floor(Number('0.' + partes[7]) * 1000) : 0;
+            return new Date(
+                Number(partes[1]), Number(partes[2]) - 1, Number(partes[3]),
+                Number(partes[4]), Number(partes[5]), Number(partes[6] || 0), milissegundos
+            );
+        }
+
+        function dataIsoAtendimento(atendimento) {
+            const valor = String(atendimento?.dataHoraInicio || '');
+            return /^\d{4}-\d{2}-\d{2}/.test(valor) ? valor.substring(0, 10) : '';
+        }
+
+        function formatarHora(iso) {
+            const d = dataHoraLocalPAP(iso);
+            return Number.isNaN(d.getTime()) ? '—' : d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+        }
+
+        function formatarDataHoraCompleta(iso) {
+            if (!iso) return '—';
+            const d = dataHoraLocalPAP(iso);
+            if (Number.isNaN(d.getTime())) return iso;
+            return d.toLocaleDateString('pt-BR', {
+                weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+            }) + ' às ' + d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+        }
+
+        function formatarRestante(ms) {
+            if (ms <= 0) return 'já passou';
+            const dias = Math.floor(ms / 86400000);
+            const horas = Math.floor((ms % 86400000) / 3600000);
+            const mins = Math.floor((ms % 3600000) / 60000);
+            if (dias > 0) return `${dias}d ${horas}h ${mins}min`;
+            if (horas > 0) return `${horas}h ${mins}min`;
+            return `${mins}min`;
+        }
+
+        function nomeAluno(id) {
+            return state.alunosCache[id] || 'Aluno #' + id;
+        }
+
+        function statusInfo(status) {
+            return STATUS_INFO[status] || {rotulo: status || '—', classe: 'info'};
+        }
+
+        // ==================== MODAL ====================
+        let modalKeyHandler = null;
+
+        function fecharModal() {
+            const el = document.getElementById('papProfModal');
+            if (el) el.remove();
+            if (modalKeyHandler) {
+                document.removeEventListener('keydown', modalKeyHandler);
+                modalKeyHandler = null;
+            }
+        }
+
+        function abrirModal(opts) {
+            fecharModal();
+            const overlay = document.createElement('div');
+            overlay.className = 'pap-modal-overlay';
+            overlay.id = 'papProfModal';
+            overlay.innerHTML = `
+            <div class="pap-modal" role="dialog" aria-modal="true">
+                <header class="pap-modal-header">
+                    <h3>${opts.titulo || ''}</h3>
+                    <button type="button" class="pap-modal-close" aria-label="Fechar">×</button>
+                </header>
+                <div class="pap-modal-body">${opts.corpo || ''}</div>
+                <footer class="pap-modal-footer">
+                    <button type="button" class="pap-modal-btn pap-modal-btn--ghost" data-fechar>
+                        ${opts.labelCancelar || 'Voltar'}
+                    </button>
+                    <button type="button" class="pap-modal-btn pap-modal-btn--${opts.perigo ? 'danger' : 'primary'}"
+                            data-confirmar>${opts.labelConfirmar || 'Confirmar'}</button>
+                </footer>
+            </div>`;
+            document.body.appendChild(overlay);
+
+            overlay.querySelector('.pap-modal-close').addEventListener('click', fecharModal);
+            overlay.querySelector('[data-fechar]').addEventListener('click', fecharModal);
+            overlay.addEventListener('click', (ev) => {
+                if (ev.target === overlay) fecharModal();
+            });
+
+            modalKeyHandler = (ev) => {
+                if (ev.key === 'Escape') fecharModal();
+            };
+            document.addEventListener('keydown', modalKeyHandler);
+
+            overlay.querySelector('[data-confirmar]').addEventListener('click', (ev) => {
+                opts.onConfirmar(ev.currentTarget, overlay);
+            });
+            return overlay;
+        }
+
+        async function extrairMensagem(resposta, padrao) {
+            try {
+                const corpo = await resposta.json();
+                return corpo && corpo.message ? corpo.message : padrao;
+            } catch (_) {
+                return padrao;
+            }
+        }
+
+        // ==================== AÇÕES DE ATENDIMENTO ====================
+        async function acaoFinalizar(id) {
+            abrirModal({
+                titulo: 'Finalizar atendimento',
+                corpo: `
+                <p class="pap-modal-text">Confirma que este atendimento foi realizado?</p>
+                <div class="pap-modal-warning">
+                    <b>Atenção</b>
+                    <p>Após finalizar, o status fica <b>REALIZADO</b> e não pode ser alterado.</p>
+                </div>`,
+                labelCancelar: 'Cancelar',
+                labelConfirmar: 'Sim, finalizar',
+                onConfirmar: async (btn) => {
+                    btn.disabled = true;
+                    btn.textContent = 'Finalizando…';
+                    try {
+                        const r = await fetch(`/atendimentos/${id}/finalizar`, {
+                            method: 'PATCH', credentials: 'include'
+                        });
+                        if (!r.ok) throw new Error(await extrairMensagem(r, 'Não foi possível finalizar.'));
+                        fecharModal();
+                        await carregarAtendimentos();
+                        const atendimentoFinalizado = (state.atendimentos || []).find(x => x.id === id);
+                        const irParaRegistro = window.confirm('Atendimento finalizado. Deseja registrar agora as informações clínicas no prontuário?');
+                        if (irParaRegistro) {
+                            const aluno = atendimentoFinalizado ? `&aluno=${atendimentoFinalizado.alunoId}` : '';
+                            window.location.href = `/profissional/profissional-prontuario.html?atendimento=${id}${aluno}`;
+                        }
+                    } catch (e) {
+                        console.error('erro finalizar:', e);
+                        window.alert(e.message || 'Erro ao finalizar.');
+                        btn.disabled = false;
+                        btn.textContent = 'Sim, finalizar';
+                    }
+                }
+            });
+        }
+
+        async function acaoRegistrarFalta(id) {
+            abrirModal({
+                titulo: 'Registrar falta',
+                corpo: `
+                <p class="pap-modal-text">Confirma que o aluno faltou a este atendimento?</p>
+                <div class="pap-modal-warning">
+                    <b>Regra de faltas</b>
+                    <p>Três faltas no semestre suspendem novos agendamentos do aluno.</p>
+                </div>`,
+                labelCancelar: 'Cancelar',
+                labelConfirmar: 'Sim, registrar falta',
+                perigo: true,
+                onConfirmar: async (btn) => {
+                    btn.disabled = true;
+                    btn.textContent = 'Registrando…';
+                    try {
+                        const r = await fetch(`/atendimentos/${id}/falta`, {
+                            method: 'PATCH', credentials: 'include'
+                        });
+                        if (!r.ok) throw new Error(await extrairMensagem(r, 'Não foi possível registrar falta.'));
+                        fecharModal();
+                        window.alert('Falta registrada com sucesso.');
+                        await carregarAtendimentos();
+                    } catch (e) {
+                        console.error('erro falta:', e);
+                        window.alert(e.message || 'Erro ao registrar falta.');
+                        btn.disabled = false;
+                        btn.textContent = 'Sim, registrar falta';
+                    }
+                }
+            });
+        }
+
+        async function acaoCancelar(id) {
+            let atendimento = null;
+            try {
+                const r = await fetch(`/atendimentos/${id}`, {credentials: 'include'});
+                if (r.ok) atendimento = await r.json();
+            } catch (_) {
+            }
+
+            let blocoInfo = '';
+            if (atendimento && atendimento.dataHoraInicio) {
+                const restanteMs = dataHoraLocalPAP(atendimento.dataHoraInicio).getTime() - Date.now();
+                const viraFalta = restanteMs < 24 * 3600 * 1000 && restanteMs > 0;
+                blocoInfo = `
+                <div class="pap-modal-info">
+                    <div class="pap-modal-info-row">
+                        <span class="pap-modal-info-label">Agendado para</span>
+                        <span class="pap-modal-info-value">${formatarDataHoraCompleta(atendimento.dataHoraInicio)}</span>
+                    </div>
+                    <div class="pap-modal-info-row">
+                        <span class="pap-modal-info-label">Faltam</span>
+                        <span class="pap-modal-info-value">${formatarRestante(restanteMs)}</span>
+                    </div>
+                </div>
+                ${viraFalta ? `<div class="pap-modal-warning"><b>Atenção</b><p>Como faltam <b>menos de 24h</b>, o cancelamento será registrado como <b>FALTA</b>.</p></div>` : ''}`;
+            }
+
+            abrirModal({
+                titulo: 'Cancelar atendimento',
+                corpo: `${blocoInfo}<p class="pap-modal-text">Tem certeza de que deseja cancelar?</p>`,
+                labelCancelar: 'Não, manter',
+                labelConfirmar: 'Sim, cancelar',
+                perigo: true,
+                onConfirmar: async (btn) => {
+                    btn.disabled = true;
+                    btn.textContent = 'Cancelando…';
+                    try {
+                        const r = await fetch(`/atendimentos/${id}/cancelar`, {
+                            method: 'PATCH', credentials: 'include'
+                        });
+                        if (!r.ok) throw new Error(await extrairMensagem(r, 'Não foi possível cancelar.'));
+                        const atualizado = await r.json();
+                        fecharModal();
+                        window.alert(atualizado.status === 'FALTA'
+                            ? 'Cancelamento registrado como FALTA (menos de 24h).'
+                            : 'Atendimento cancelado com sucesso.');
+                        await carregarAtendimentos();
+                    } catch (e) {
+                        console.error('erro cancelar:', e);
+                        window.alert(e.message || 'Erro ao cancelar.');
+                        btn.disabled = false;
+                        btn.textContent = 'Sim, cancelar';
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('click', (ev) => {
+            const btn = ev.target.closest('[data-prof-acao]');
+            if (!btn) return;
+            ev.preventDefault();
+            const acao = btn.dataset.profAcao;
+            const id = btn.dataset.atendimentoId;
+            if (!id) return;
+            if (acao === 'finalizar') acaoFinalizar(id);
+            else if (acao === 'falta') acaoRegistrarFalta(id);
+            else if (acao === 'cancelar') acaoCancelar(id);
+        });
+
+        window.papProf = {finalizar: acaoFinalizar, falta: acaoRegistrarFalta, cancelar: acaoCancelar};
+
+        // ==================== CARREGAMENTO ====================
+        async function carregarUsuario() {
+            try {
+                const r = await fetch('/auth/session', {credentials: 'include'});
+                if (!r.ok) return null;
+                state.usuario = await r.json();
+                set('userName', state.usuario.nome || 'Profissional');
+                set('userDetail', state.usuario.email || '—');
+                const av = document.getElementById('userAvatar');
+                if (av) av.textContent = iniciais(state.usuario.nome);
+                const dataAtual = new Date().toLocaleDateString('pt-BR', {
+                    weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+                });
+                set('dataAtual', dataAtual.charAt(0).toUpperCase() + dataAtual.slice(1));
+                return state.usuario;
+            } catch (e) {
+                console.error(e);
+                return null;
+            }
+        }
+
+        async function carregarNotificacoes() {
+            if (!state.usuario?.id) return;
+            try {
+                const r = await fetch(`/notificacoes/usuario/${state.usuario.id}/count`, {credentials: 'include'});
+                if (!r.ok) return;
+                const count = await r.json();
+                const badge = document.getElementById('badgeNotificacoes');
+                if (badge) {
+                    if (count > 0) {
+                        badge.textContent = count > 9 ? '9+' : String(count);
+                        badge.style.display = '';
+                    } else badge.style.display = 'none';
+                }
+            } catch (_) {
+            }
+        }
+
+        async function carregarAlunos() {
+            state.alunosCache = {};
+            const ids = [...new Set(state.atendimentos.map(a => a.alunoId).filter(Boolean))];
+            await Promise.all(ids.map(async (id) => {
+                try {
+                    const r = await fetch(`/alunos/${id}`, {credentials: 'include'});
+                    if (!r.ok || (r.status === 403 || r.status === 404)) return;
+                    const aluno = await r.json();
+                    state.alunosCache[id] = aluno.nome;
+                } catch (_) {}
+            }));
+        }
+
+        function selecionarProximoDiaComAtendimento() {
+            const agora = new Date();
+            const proximos = state.atendimentos
+                .filter(a => ['AGENDADO', 'CONFIRMADO'].includes(a.status))
+                .map(a => ({atendimento: a, dataHora: dataHoraLocalPAP(a.dataHoraInicio)}))
+                .filter(item => !Number.isNaN(item.dataHora.getTime()) && item.dataHora >= agora)
+                .sort((a, b) => a.dataHora - b.dataHora);
+
+            const proximo = proximos[0];
+            if (proximo) {
+                const iso = dataIsoAtendimento(proximo.atendimento);
+                const [ano, mes, dia] = iso.split('-').map(Number);
+                state.diaSelecionado = new Date(ano, mes - 1, dia);
+            } else {
+                state.diaSelecionado = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+            }
+            state.inicioSemana = segundaDaSemana(state.diaSelecionado);
+        }
+
+        async function carregarAtendimentos() {
+            if (!state.usuario?.id || state.atualizacaoEmAndamento) return;
+            state.atualizacaoEmAndamento = true;
+            try {
+                const r = await fetch(`/atendimentos/profissional/${state.usuario.id}`, {
+                    credentials: 'include',
+                    cache: 'no-store'
+                });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                const resposta = await r.json();
+                state.atendimentos = Array.isArray(resposta) ? resposta : [];
+
+                // Na primeira carga (e enquanto o profissional não escolheu outro dia),
+                // abre diretamente a data do próximo atendimento pendente.
+                if (!state.selecaoDiaManual) {
+                    selecionarProximoDiaComAtendimento();
+                }
+
+                await carregarAlunos();
+                renderizarTudo();
+            } catch (e) {
+                console.error('erro ao carregar:', e);
+                document.getElementById('listaAtendimentos').innerHTML =
+                    '<div class="agenda-empty"><b>Não foi possível carregar</b>Tente novamente.</div>';
+            } finally {
+                state.atualizacaoEmAndamento = false;
+            }
+        }
+
+        function iniciarAtualizacaoAutomatica() {
+            const atualizar = async () => {
+                if (document.hidden || !state.usuario?.id || state.atualizacaoEmAndamento) return;
+                await Promise.allSettled([
+                    carregarAtendimentos(),
+                    carregarNotificacoes(),
+                    carregarHorarios()
+                ]);
+            };
+
+            // Atualiza ao voltar para a aba e também periodicamente enquanto estiver visível.
+            window.addEventListener('focus', atualizar);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) atualizar();
+            });
+            window.setInterval(atualizar, 30000);
+        }
+
+        async function carregarHorarios() {
+            if (!state.usuario?.id) return;
+            try {
+                const r = await fetch(`/horarios/profissional/${state.usuario.id}`, {
+                    credentials: 'include'
+                });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                state.horarios = await r.json();
+                renderizarHorarios();
+            } catch (e) {
+                console.error('erro horarios:', e);
+                document.getElementById('listaHorarios').innerHTML =
+                    '<div class="agenda-empty"><b>Não foi possível carregar</b>Tente novamente.</div>';
+            }
+        }
+
+        // ==================== RENDER: ATENDIMENTOS ====================
+        function renderizarTudo() {
+            renderizarSemana();
+            renderizarStats();
+            renderizarLista();
+        }
+
+        function renderizarSemana() {
+            const container = document.getElementById('agendaSemana');
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+            if (!state.inicioSemana) state.inicioSemana = segundaDaSemana(hoje);
+            if (!state.diaSelecionado) state.diaSelecionado = hoje;
+
+            const dias = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(state.inicioSemana);
+                d.setDate(d.getDate() + i);
+                dias.push(d);
+            }
+            const mesLabel = dias[0].toLocaleDateString('pt-BR', {month: 'long', year: 'numeric'});
+            set('agendaMesAtual', mesLabel.charAt(0).toUpperCase() + mesLabel.slice(1));
+
+            container.innerHTML = dias.map(d => {
+                const iso = isoDia(d);
+                const count = state.atendimentos.filter(a =>
+                    dataIsoAtendimento(a) === iso
+                ).length;
+                const nomeDia = d.toLocaleDateString('pt-BR', {weekday: 'short'}).replace('.', '').toUpperCase();
+                const isHoje = mesmoDia(d, hoje);
+                const isSel = mesmoDia(d, state.diaSelecionado);
+                return `
+                <button type="button" class="agenda-dia ${isSel ? 'selecionado' : ''} ${isHoje ? 'hoje' : ''}"
+                        data-dia="${iso}">
+                    <span class="agenda-dia-nome">${nomeDia}</span>
+                    <span class="agenda-dia-num">${d.getDate()}</span>
+                    <span class="agenda-dia-badge ${count === 0 ? 'vazio' : ''}">${count}</span>
+                </button>`;
+            }).join('');
+
+            container.querySelectorAll('.agenda-dia').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const [y, m, dd] = btn.dataset.dia.split('-').map(Number);
+                    state.diaSelecionado = new Date(y, m - 1, dd);
+                    state.selecaoDiaManual = true;
+                    renderizarSemana();
+                    renderizarLista();
+                    renderizarStats();
+                });
+            });
+        }
+
+        function atendimentosDoDia() {
+            const iso = isoDia(state.diaSelecionado);
+            return state.atendimentos
+                .filter(a => dataIsoAtendimento(a) === iso)
+                .sort((a, b) => dataHoraLocalPAP(a.dataHoraInicio) - dataHoraLocalPAP(b.dataHoraInicio));
+        }
+
+        function renderizarStats() {
+            const doDia = atendimentosDoDia();
+            const agora = new Date();
+            const proximos = doDia.filter(a =>
+                (a.status === 'AGENDADO' || a.status === 'CONFIRMADO') && dataHoraLocalPAP(a.dataHoraInicio) > agora
+            ).length;
+            const finalizados = doDia.filter(a => a.status === 'REALIZADO').length;
+            set('statDia', String(doDia.length));
+            set('statProximos', String(proximos));
+            set('statFinalizados', String(finalizados));
+        }
+
+        function renderizarLista() {
+            const container = document.getElementById('listaAtendimentos');
+            const labelDia = state.diaSelecionado.toLocaleDateString('pt-BR', {
+                weekday: 'long', day: '2-digit', month: 'long'
+            });
+            set('diaSelecionadoLabel', labelDia.charAt(0).toUpperCase() + labelDia.slice(1));
+
+            let lista = atendimentosDoDia();
+            if (state.filtroStatus !== 'all') {
+                lista = lista.filter(a => a.status === state.filtroStatus);
+            }
+
+            if (!lista.length) {
+                const msg = atendimentosDoDia().length === 0
+                    ? {titulo: 'Nenhum atendimento neste dia', texto: 'Escolha outro dia ou navegue para outra semana.'}
+                    : {titulo: 'Nenhum resultado para o filtro', texto: 'Ajuste o filtro de status.'};
+                container.innerHTML = `<div class="agenda-empty"><b>${msg.titulo}</b>${msg.texto}</div>`;
+                return;
+            }
+
+            container.innerHTML = lista.map(a => {
+                const info = statusInfo(a.status);
+                const inicio = dataHoraLocalPAP(a.dataHoraInicio);
+                const inicioPassou = inicio <= new Date();
+                const permiteAcoes = a.status === 'AGENDADO' || a.status === 'CONFIRMADO';
+
+                let botoes = '';
+                if (permiteAcoes) {
+                    if (inicioPassou) {
+                        botoes += `<button type="button" class="pap-acao pap-acao--finalizar"
+                        data-prof-acao="finalizar" data-atendimento-id="${a.id}">Finalizar</button>`;
+                        botoes += `<button type="button" class="pap-acao pap-acao--falta"
+                        data-prof-acao="falta" data-atendimento-id="${a.id}">Registrar falta</button>`;
+                    }
+                    botoes += `<button type="button" class="pap-acao pap-acao--cancelar"
+                    data-prof-acao="cancelar" data-atendimento-id="${a.id}">Cancelar</button>`;
+                }
+                if (a.status === 'REALIZADO') {
+                    botoes += `<a class="pap-acao pap-acao--finalizar" style="text-decoration:none"
+                    href="/profissional/profissional-prontuario.html?atendimento=${a.id}&aluno=${a.alunoId}">Registro clínico</a>`;
+                }
+
+                return `
+                <div class="agenda-atendimento">
+                    <div class="agenda-atendimento-main">
+                        <div class="agenda-atendimento-hora">
+                            <b>${formatarHora(a.dataHoraInicio)}</b>
+                            <small>${a.dataHoraFim ? formatarHora(a.dataHoraFim) : ''}</small>
+                        </div>
+                        <div class="agenda-atendimento-info">
+                            <strong>${escapeHtml(nomeAluno(a.alunoId))}</strong>
+                            <small>${a.modalidade ? a.modalidade.toLowerCase() : 'presencial'}${a.local ? ' · ' + escapeHtml(a.local) : ''}</small>
+                        </div>
+                        <span class="pap-status-pill ${info.classe}">${info.rotulo}</span>
+                    </div>
+                    ${botoes ? `<div class="agenda-atendimento-acoes">${botoes}</div>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        // ==================== RENDER: HORÁRIOS ====================
+        function renderizarHorarios() {
+            const container = document.getElementById('listaHorarios');
+            if (!state.horarios || !state.horarios.length) {
+                container.innerHTML = `
+                    <div class="agenda-empty">
+                        <b>Nenhum horário publicado</b>
+                        Clique em "+ Adicionar horário" para publicar seu primeiro slot.
+                    </div>`;
+                return;
+            }
+
+            const grupos = {};
+            state.horarios.forEach(h => {
+                if (!grupos[h.data]) grupos[h.data] = [];
+                grupos[h.data].push(h);
+            });
+            const datas = Object.keys(grupos).sort();
+
+            container.innerHTML = datas.map(data => {
+                const doDia = grupos[data].sort((a, b) =>
+                    (a.horaInicio || '').localeCompare(b.horaInicio || ''));
+                const d = new Date(data + 'T00:00:00');
+                const label = d.toLocaleDateString('pt-BR', {weekday: 'long', day: '2-digit', month: 'long'});
+                return `
+                    <div class="horario-grupo">
+                        <div class="horario-grupo-header">${label.charAt(0).toUpperCase() + label.slice(1)}</div>
+                        ${doDia.map(renderizarHorarioCard).join('')}
+                    </div>`;
+            }).join('');
+
+            container.querySelectorAll('[data-horario-acao]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    executarAcaoHorario(btn.dataset.horarioAcao, Number(btn.dataset.horarioId));
+                });
+            });
+        }
+
+        function renderizarHorarioCard(h) {
+            const inicio = (h.horaInicio || '').substring(0, 5);
+            const fim = (h.horaFim || '').substring(0, 5);
+            let badgeCls, badgeTxt, acoes;
+
+            if (h.disponivel && !h.bloqueado) {
+                badgeCls = 'disponivel';
+                badgeTxt = 'Disponível';
+                acoes = `
+                    <button type="button" class="horario-btn" data-horario-acao="editar" data-horario-id="${h.id}">Editar</button>
+                    <button type="button" class="horario-btn warning" data-horario-acao="bloquear" data-horario-id="${h.id}">Bloquear</button>
+                    <button type="button" class="horario-btn danger" data-horario-acao="excluir" data-horario-id="${h.id}">Excluir</button>`;
+            } else if (h.disponivel && h.bloqueado) {
+                badgeCls = 'bloqueado';
+                badgeTxt = 'Bloqueado';
+                acoes = `
+                    <button type="button" class="horario-btn warning" data-horario-acao="liberar" data-horario-id="${h.id}">Liberar</button>
+                    <button type="button" class="horario-btn danger" data-horario-acao="excluir" data-horario-id="${h.id}">Excluir</button>`;
+            } else {
+                badgeCls = 'reservado';
+                badgeTxt = 'Reservado';
+                acoes = '';
+            }
+
+            return `
+                <div class="horario-card">
+                    <div class="horario-card-info">
+                        <div class="horario-hora">${inicio} — ${fim}</div>
+                        ${h.motivoBloqueio ? `<div class="horario-motivo">Motivo: ${escapeHtml(h.motivoBloqueio)}</div>` : ''}
+                    </div>
+                    <span class="horario-badge ${badgeCls}">${badgeTxt}</span>
+                    <div class="horario-acoes">${acoes}</div>
+                </div>`;
+        }
+
+        function executarAcaoHorario(acao, id) {
+            const horario = state.horarios.find(h => h.id === id);
+            if (!horario) return;
+            if (acao === 'editar') abrirModalHorario(horario);
+            else if (acao === 'bloquear') abrirModalBloquear(horario);
+            else if (acao === 'liberar') abrirModalLiberar(horario);
+            else if (acao === 'excluir') abrirModalExcluirHorario(horario);
+        }
+
+        function somarMinutos(horaStr, minutos) {
+            const [h, m] = horaStr.split(':').map(Number);
+            const totalMin = h * 60 + m + minutos;
+            if (totalMin >= 24 * 60) return null;   // ultrapassa meia-noite
+            const hh = String(Math.floor(totalMin / 60)).padStart(2, '0');
+            const mm = String(totalMin % 60).padStart(2, '0');
+            return `${hh}:${mm}`;
+        }
+
+        function formatarDuracao(minutos) {
+            if (minutos < 60) return `${minutos} minutos`;
+            const h = Math.floor(minutos / 60);
+            const m = minutos % 60;
+            if (m === 0) return h === 1 ? '1 hora' : `${h} horas`;
+            return `${h}h ${m}min`;
+        }
+
+        function abrirModalHorario(horario) {
+            const editando = !!horario;
+            const hoje = isoDia(new Date());
+            const data = horario ? horario.data : hoje;
+            const inicio = horario ? (horario.horaInicio || '').substring(0, 5) : '08:00';
+
+            // Duração em minutos do horário atual (se editando)
+            let duracaoAtual = 60;
+            if (horario && horario.horaInicio && horario.horaFim) {
+                const [hi, mi] = horario.horaInicio.split(':').map(Number);
+                const [hf, mf] = horario.horaFim.split(':').map(Number);
+                duracaoAtual = (hf * 60 + mf) - (hi * 60 + mi);
+                if (duracaoAtual <= 0) duracaoAtual = 60;
+            }
+
+            const opcoesDuracao = [30, 60, 90, 120];
+            let opcoesHtml = opcoesDuracao.map(d =>
+                `<option value="${d}" ${d === duracaoAtual ? 'selected' : ''}>${formatarDuracao(d)}</option>`
+            ).join('');
+
+            // Se a duração atual não está nas opções (ex.: 45 min), adiciona como "atual"
+            if (!opcoesDuracao.includes(duracaoAtual)) {
+                opcoesHtml = `<option value="${duracaoAtual}" selected>${formatarDuracao(duracaoAtual)} (atual)</option>` + opcoesHtml;
+            }
+
+            abrirModal({
+                titulo: editando ? 'Editar horário' : 'Adicionar horário',
+                corpo: `
+            <div class="horario-form">
+                <label>Data
+                    <input type="date" id="modalHorarioData" value="${data}" required>
+                </label>
+                <label>Hora início
+                    <input type="time" id="modalHorarioInicio" value="${inicio}" required>
+                </label>
+                <label>Duração
+                    <select id="modalHorarioDuracao">${opcoesHtml}</select>
+                </label>
+                <div class="span-3" id="modalHorarioPreview"
+                     style="padding:10px 12px;background:var(--surface-alt, #f7faff);border:1px solid #d6e3fb;border-radius:8px;font-size:12px;color:var(--blue, #2059dc);font-weight:600">
+                </div>
+            </div>`,
+                labelCancelar: 'Cancelar',
+                labelConfirmar: editando ? 'Salvar' : 'Adicionar',
+                onConfirmar: async (btn, overlay) => {
+                    const dataNovo = overlay.querySelector('#modalHorarioData').value;
+                    const inicioNovo = overlay.querySelector('#modalHorarioInicio').value;
+                    const duracao = Number(overlay.querySelector('#modalHorarioDuracao').value);
+
+                    if (!dataNovo || !inicioNovo || !duracao) {
+                        window.alert('Preencha data, hora início e duração.');
+                        return;
+                    }
+
+                    const fimNovo = somarMinutos(inicioNovo, duracao);
+                    if (!fimNovo) {
+                        window.alert('O horário ultrapassa 23:59. Reduza a duração ou escolha outro início.');
+                        return;
+                    }
+
+                    btn.disabled = true;
+                    btn.textContent = 'Salvando…';
+
+                    try {
+                        const payload = {
+                            profissionalId: state.usuario.id,
+                            data: dataNovo,
+                            horaInicio: inicioNovo,
+                            horaFim: fimNovo
+                        };
+                        const url = editando ? `/horarios/${horario.id}` : '/horarios';
+                        const method = editando ? 'PUT' : 'POST';
+                        const r = await fetch(url, {
+                            method,
+                            credentials: 'include',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify(payload)
+                        });
+                        if (!r.ok) throw new Error(await extrairMensagem(r, 'Erro ao salvar horário.'));
+                        fecharModal();
+                        await carregarHorarios();
+                    } catch (e) {
+                        console.error('erro ao salvar horario:', e);
+                        window.alert(e.message || 'Não foi possível salvar.');
+                        btn.disabled = false;
+                        btn.textContent = editando ? 'Salvar' : 'Adicionar';
+                    }
+                }
+            });
+
+            // Preview em tempo real
+            const inicioInput = document.getElementById('modalHorarioInicio');
+            const duracaoSelect = document.getElementById('modalHorarioDuracao');
+            const preview = document.getElementById('modalHorarioPreview');
+
+            function atualizarPreview() {
+                const ini = inicioInput.value || '00:00';
+                const dur = Number(duracaoSelect.value);
+                const fim = somarMinutos(ini, dur);
+                if (!fim) {
+                    preview.innerHTML =
+                        `Horário: <b>${ini} — inválido</b> ` +
+                        `<span style="color:var(--danger, #b42318)">(ultrapassa meia-noite)</span>`;
+                } else {
+                    preview.innerHTML = `Horário: <b>${ini} — ${fim}</b>`;
+                }
+            }
+
+            inicioInput.addEventListener('input', atualizarPreview);
+            duracaoSelect.addEventListener('change', atualizarPreview);
+            atualizarPreview();   // dispara no load
+        }
+
+        function abrirModalBloquear(horario) {
+            const inicio = (horario.horaInicio || '').substring(0, 5);
+            const fim = (horario.horaFim || '').substring(0, 5);
+            const dataFmt = new Date(horario.data + 'T00:00:00').toLocaleDateString('pt-BR');
+
+            abrirModal({
+                titulo: 'Bloquear horário',
+                corpo: `
+                    <p class="pap-modal-text">Bloquear o horário <b>${inicio} — ${fim}</b> de <b>${dataFmt}</b>?</p>
+                    <div class="horario-form">
+                        <label class="span-3">Motivo
+                            <input type="text" id="modalMotivoBloqueio" maxlength="200"
+                                   placeholder="Ex.: Reunião, feriado, capacitação...">
+                        </label>
+                    </div>`,
+                labelCancelar: 'Cancelar',
+                labelConfirmar: 'Bloquear',
+                onConfirmar: async (btn, overlay) => {
+                    const motivo = overlay.querySelector('#modalMotivoBloqueio').value.trim();
+                    if (!motivo) {
+                        window.alert('Informe o motivo do bloqueio.');
+                        return;
+                    }
+                    btn.disabled = true;
+                    btn.textContent = 'Bloqueando…';
+                    try {
+                        const r = await fetch(`/horarios/${horario.id}/bloquear`, {
+                            method: 'PATCH',
+                            credentials: 'include',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({motivo})
+                        });
+                        if (!r.ok) throw new Error(await extrairMensagem(r, 'Erro ao bloquear.'));
+                        fecharModal();
+                        await carregarHorarios();
+                    } catch (e) {
+                        console.error('erro ao bloquear:', e);
+                        window.alert(e.message || 'Não foi possível bloquear.');
+                        btn.disabled = false;
+                        btn.textContent = 'Bloquear';
+                    }
+                }
+            });
+        }
+
+        function abrirModalLiberar(horario) {
+            const inicio = (horario.horaInicio || '').substring(0, 5);
+            const fim = (horario.horaFim || '').substring(0, 5);
+            abrirModal({
+                titulo: 'Liberar horário',
+                corpo: `<p class="pap-modal-text">Liberar o horário <b>${inicio} — ${fim}</b> para novos agendamentos?</p>`,
+                labelCancelar: 'Cancelar',
+                labelConfirmar: 'Liberar',
+                onConfirmar: async (btn) => {
+                    btn.disabled = true;
+                    btn.textContent = 'Liberando…';
+                    try {
+                        const r = await fetch(`/horarios/${horario.id}/liberar`, {
+                            method: 'PATCH', credentials: 'include'
+                        });
+                        if (!r.ok) throw new Error(await extrairMensagem(r, 'Erro ao liberar.'));
+                        fecharModal();
+                        await carregarHorarios();
+                    } catch (e) {
+                        console.error('erro ao liberar:', e);
+                        window.alert(e.message || 'Não foi possível liberar.');
+                        btn.disabled = false;
+                        btn.textContent = 'Liberar';
+                    }
+                }
+            });
+        }
+
+        function abrirModalExcluirHorario(horario) {
+            const inicio = (horario.horaInicio || '').substring(0, 5);
+            const fim = (horario.horaFim || '').substring(0, 5);
+            abrirModal({
+                titulo: 'Excluir horário',
+                corpo: `
+                    <p class="pap-modal-text">Excluir o horário <b>${inicio} — ${fim}</b>?</p>
+                    <div class="pap-modal-warning">
+                        <b>Atenção</b>
+                        <p>Esta ação não pode ser desfeita. Se quiser apenas pausar o horário, use <b>Bloquear</b>.</p>
+                    </div>`,
+                labelCancelar: 'Cancelar',
+                labelConfirmar: 'Sim, excluir',
+                perigo: true,
+                onConfirmar: async (btn) => {
+                    btn.disabled = true;
+                    btn.textContent = 'Excluindo…';
+                    try {
+                        const r = await fetch(`/horarios/${horario.id}`, {
+                            method: 'DELETE', credentials: 'include'
+                        });
+                        if (!r.ok) throw new Error(await extrairMensagem(r, 'Erro ao excluir.'));
+                        fecharModal();
+                        await carregarHorarios();
+                    } catch (e) {
+                        console.error('erro ao excluir:', e);
+                        window.alert(e.message || 'Não foi possível excluir.');
+                        btn.disabled = false;
+                        btn.textContent = 'Sim, excluir';
+                    }
+                }
+            });
+        }
+
+        function navegarSemana(delta) {
+            const nova = new Date(state.inicioSemana);
+            nova.setDate(nova.getDate() + delta * 7);
+            state.inicioSemana = nova;
+            const diaSel = new Date(state.diaSelecionado);
+            diaSel.setDate(diaSel.getDate() + delta * 7);
+            state.diaSelecionado = diaSel;
+            state.selecaoDiaManual = true;
+            renderizarSemana();
+            renderizarLista();
+            renderizarStats();
+        }
+
+        function ligarEventos() {
+            document.getElementById('btnSemanaAnterior').addEventListener('click', () => navegarSemana(-1));
+            document.getElementById('btnProximaSemana').addEventListener('click', () => navegarSemana(1));
+            document.getElementById('filtroStatus').addEventListener('change', (e) => {
+                state.filtroStatus = e.target.value;
+                renderizarLista();
+            });
+            document.getElementById('btnNovoHorario').addEventListener('click', () => abrirModalHorario(null));
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            ligarEventos();
+            const u = await carregarUsuario();
+            if (!u) {
+                console.error('usuário não carregado');
+                return;
+            }
+            await Promise.allSettled([carregarNotificacoes(), carregarHorarios()]);
+            await carregarAtendimentos();
+            iniciarAtualizacaoAutomatica();
+        });
+    })();
+</script>
+<script src="/js/ui.js"></script>
+</body>
+</html>

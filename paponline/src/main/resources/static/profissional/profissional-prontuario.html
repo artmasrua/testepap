@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PAP Online | Prontuários</title>
+    <script src="/js/aparencia-boot.js"></script>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/portais.css">
+    <link rel="stylesheet" href="/css/paletas.css">
+    <style>
+        .pap-loading-overlay{position:fixed;inset:0;background:var(--surface-alt);z-index:99999;display:grid;place-items:center;color:var(--muted);font:500 13px Inter,Arial,sans-serif}
+        .pr-aviso{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--info-bg);color:var(--text);font-size:12.5px;line-height:1.55;margin-bottom:18px}
+        .pr-aviso b{color:var(--info)}
+        .pr-aviso-ico{font-size:18px;line-height:1;color:var(--info)}
+        .pr-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+        .pr-painel{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+        .pr-painel-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+        .pr-painel-head h2{font-size:14px;margin:0;color:var(--text)}
+        .pr-busca{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--field);color:var(--text);font:500 12px Inter,Arial,sans-serif}
+        .pr-busca-wrap{padding:12px 16px;border-bottom:1px solid var(--line)}
+        .pr-lista{max-height:62vh;overflow:auto}
+        .pr-paciente{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:12px 16px;cursor:pointer;font:inherit;color:var(--text)}
+        .pr-paciente:hover{background:var(--surface-alt)}
+        .pr-paciente.ativo{background:var(--info-bg);box-shadow:inset 3px 0 0 var(--blue)}
+        .pr-paciente b{display:block;font-size:13px}
+        .pr-paciente small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+        .pr-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+        .pr-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:var(--surface)}
+        .pr-tag.pendente{background:var(--warning-bg);color:var(--warning);border-color:transparent}
+        .pr-tag.ok{background:var(--success-bg);color:var(--success);border-color:transparent}
+        .pr-vazio{padding:40px 20px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
+        .pr-vazio b{display:block;color:var(--text);font-size:14px;margin-bottom:4px}
+        .pr-detalhe-head{padding:18px 20px;border-bottom:1px solid var(--line)}
+        .pr-detalhe-head h2{margin:0 0 4px;font-size:17px;color:var(--text)}
+        .pr-detalhe-head p{margin:0;font-size:12px;color:var(--muted)}
+        .pr-timeline{padding:18px 20px;display:grid;gap:14px}
+        .pr-atendimento{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface)}
+        .pr-atendimento-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+        .pr-atendimento-topo b{font-size:13px;color:var(--text)}
+        .pr-atendimento-topo small{display:block;font-size:11px;color:var(--muted)}
+        .pr-status{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid transparent}
+        .pr-status.REALIZADO{background:var(--success-bg);color:var(--success)}
+        .pr-status.AGENDADO{background:var(--info-bg);color:var(--info)}
+        .pr-status.FALTA{background:var(--warning-bg);color:var(--warning)}
+        .pr-status.CANCELADO{background:var(--danger-bg);color:var(--danger)}
+        .pr-registro{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:10px}
+        .pr-campo h4{margin:0 0 3px;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+        .pr-campo p{margin:0;font-size:12.5px;line-height:1.6;color:var(--text);white-space:pre-wrap}
+        .pr-meta{font-size:11px;color:var(--muted)}
+        .pr-correcao{border-left:3px solid var(--warning);background:var(--warning-bg);border-radius:0 10px 10px 0;padding:10px 12px;display:grid;gap:8px}
+        .pr-correcao .pr-meta b{color:var(--warning)}
+        .pr-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+        .pr-btn{height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;font:600 12px Inter,Arial,sans-serif;cursor:pointer}
+        .pr-btn.sec{background:var(--surface);color:var(--blue)}
+        .pr-btn:disabled{opacity:.6;cursor:not-allowed}
+        .pr-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+        .pr-modal{position:fixed;inset:0;background:rgba(10,26,63,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px}
+        .pr-modal.aberto{display:flex}
+        .pr-modal-box{background:var(--surface);color:var(--text);border-radius:14px;padding:24px 26px;max-width:640px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(10,26,63,.25)}
+        .pr-modal-box h2{margin:0 0 4px;font-size:16px}
+        .pr-modal-box > p{margin:0 0 16px;font-size:12px;color:var(--muted);line-height:1.5}
+        .pr-modal-box label{display:block;font-size:11.5px;font-weight:600;margin:12px 0 5px;color:var(--text)}
+        .pr-modal-box textarea{width:100%;min-height:78px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--field);color:var(--text);font:500 12.5px/1.5 Inter,Arial,sans-serif}
+        .pr-modal-box textarea:focus{outline:3px solid var(--focus);outline-offset:1px}
+        .pr-modal-erro{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--danger-bg);color:var(--danger);font-size:12px;display:none}
+        .pr-modal-acoes{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+        @media (max-width: 900px){.pr-layout{grid-template-columns:1fr}.pr-lista{max-height:none}}
+    </style>
+</head>
+<body class="pro-body">
+<div class="pap-loading-overlay" id="papLoadingOverlay">Carregando…</div>
+
+<aside class="pro-sidebar">
+    <div class="pro-brand">
+        <span>PAP</span>
+        <b>PAP Online</b>
+    </div>
+    <nav>
+        <a class="side-link" href="/profissional/profissional-inicial.html"><span class="nav-ico" data-icon="home"></span>Início</a>
+        <a class="side-link" href="/profissional/profissional-agenda.html"><span class="nav-ico">▣</span>Agenda</a>
+        <a class="side-link selected" href="/profissional/profissional-prontuario.html"><span class="nav-ico" data-icon="document"></span>Prontuários</a>
+        <a class="side-link" href="/profissional/profissional-mensagens.html"><span class="nav-ico">▢</span>Mensagens</a>
+        <a class="side-link" href="/profissional/profissional-solicitacoes.html"><span class="nav-ico">♧</span>Solicitações</a>
+        <a class="side-link" href="/profissional/profissional-perfil.html"><span class="nav-ico">♙</span>Perfil</a>
+    </nav>
+    <button class="exit-link" type="button" data-role-logout><span class="nav-ico" data-icon="logout"></span> Sair</button>
+</aside>
+
+<main class="pro-main">
+    <header class="pro-header">
+        <div>
+            <h1>Prontuários</h1>
+            <p>Registro clínico e histórico dos estudantes sob sua responsabilidade.</p>
+        </div>
+        <div class="pro-user">
+            <span class="avatar" id="userAvatar">—</span>
+            <div>
+                <b id="userName">Usuário</b>
+                <small id="userDetail">Dados não carregados</small>
+            </div>
+        </div>
+        <button class="bell" type="button" aria-label="Notificações">♧<i id="badgeNotificacoes" style="display:none">0</i></button>
+    </header>
+
+    <div class="pro-content">
+        <div class="pr-aviso" role="note">
+            <span class="pr-aviso-ico" aria-hidden="true">🔒</span>
+            <div>
+                <b>Conteúdo confidencial.</b> Os registros clínicos são visíveis apenas para você, profissional responsável
+                (Resolução CFP nº 11/2018). A coordenação e o estudante não têm acesso. Os textos são criptografados e cada
+                consulta fica registrada na auditoria. Registros não podem ser editados nem excluídos: use <b>correção</b>.
+            </div>
+        </div>
+
+        <div class="pr-layout">
+            <section class="pr-painel" aria-labelledby="tituloPacientes">
+                <div class="pr-painel-head">
+                    <h2 id="tituloPacientes">Estudantes</h2>
+                    <span class="pr-tag" id="contadorPacientes">0</span>
+                </div>
+                <div class="pr-busca-wrap">
+                    <label class="sr-only" for="buscaPaciente">Buscar estudante</label>
+                    <input class="pr-busca" id="buscaPaciente" type="search" placeholder="Buscar por nome, matrícula ou curso">
+                </div>
+                <div class="pr-lista" id="listaPacientes">
+                    <div class="pr-vazio">Carregando…</div>
+                </div>
+            </section>
+
+            <section class="pr-painel" id="detalhePaciente" aria-live="polite">
+                <div class="pr-vazio">
+                    <b>Selecione um estudante</b>
+                    Escolha um estudante na lista para ver o histórico de atendimentos e o prontuário.
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<div class="pr-modal" id="modalRegistro" role="dialog" aria-modal="true" aria-labelledby="modalRegistroTitulo">
+    <form class="pr-modal-box" id="formRegistro" novalidate>
+        <h2 id="modalRegistroTitulo">Registrar atendimento</h2>
+        <p id="modalRegistroDescricao">As informações ficam vinculadas ao estudante e a você. Depois de salvas, não podem ser editadas.</p>
+
+        <div id="campoMotivo" hidden>
+            <label for="campoMotivoCorrecao">Motivo da correção *</label>
+            <textarea id="campoMotivoCorrecao" maxlength="4000" placeholder="Explique o que está sendo corrigido ou complementado."></textarea>
+        </div>
+        <label for="campoDemanda">Demanda / queixa apresentada</label>
+        <textarea id="campoDemanda" maxlength="4000" placeholder="Motivo da procura, queixa principal, contexto relatado."></textarea>
+        <label for="campoIntervencao">Intervenções e procedimentos</label>
+        <textarea id="campoIntervencao" maxlength="4000" placeholder="Técnicas, orientações e procedimentos realizados no atendimento."></textarea>
+        <label for="campoEvolucao">Evolução / observações clínicas</label>
+        <textarea id="campoEvolucao" maxlength="4000" placeholder="Percepções, evolução do caso e observações relevantes."></textarea>
+        <label for="campoEncaminhamentos">Encaminhamentos e próximos passos</label>
+        <textarea id="campoEncaminhamentos" maxlength="4000" placeholder="Encaminhamentos internos/externos, retorno sugerido, combinados."></textarea>
+
+        <div class="pr-modal-erro" id="modalRegistroErro" role="alert"></div>
+        <div class="pr-modal-acoes">
+            <button type="button" class="pr-btn sec" id="btnCancelarRegistro">Cancelar</button>
+            <button type="submit" class="pr-btn" id="btnSalvarRegistro">Salvar registro</button>
+        </div>
+    </form>
+</div>
+
+<script src="/js/api-config.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/notificacoes.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    const STATUS = {
+        AGENDADO: 'Agendado', REALIZADO: 'Realizado', CANCELADO: 'Cancelado', FALTA: 'Falta'
+    };
+    const params = new URLSearchParams(location.search);
+    const state = {
+        usuario: null,
+        pacientes: [],
+        areas: {},
+        alunoSelecionado: null,
+        atendimentos: [],
+        registros: [],
+        modal: null,
+        busca: ''
+    };
+
+    const $ = id => document.getElementById(id);
+    function set(id, texto) { const el = $(id); if (el) el.textContent = texto; }
+    function escapeHtml(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+    }
+    function iniciais(nome) {
+        const p = String(nome || 'US').trim().split(/\s+/);
+        return (p.length === 1 ? p[0].slice(0, 2) : p[0][0] + p[p.length - 1][0]).toUpperCase();
+    }
+    function fmtDataHora(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        return d.toLocaleDateString('pt-BR', {day: '2-digit', month: 'short', year: 'numeric'}) + ' · ' +
+            d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+    }
+    function normalizar(t) {
+        return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    }
+    async function mensagemErro(r, padrao) {
+        try { const b = await r.json(); return b.message || padrao; } catch (_) { return padrao; }
+    }
+    function toast(msg, tipo) {
+        if (window.PAPUI && window.PAPUI.toast) window.PAPUI.toast(msg, tipo); else alert(msg);
+    }
+
+    async function carregarUsuario() {
+        const r = await fetch('/auth/session', {credentials: 'include'});
+        if (!r.ok) return null;
+        state.usuario = await r.json();
+        set('userName', state.usuario.nome || 'Profissional');
+        set('userDetail', state.usuario.email || '');
+        $('userAvatar').textContent = iniciais(state.usuario.nome);
+        return state.usuario;
+    }
+
+    async function carregarNotificacoes() {
+        try {
+            const r = await fetch(`/notificacoes/usuario/${state.usuario.id}/count`, {credentials: 'include'});
+            if (!r.ok) return;
+            const n = await r.json();
+            const badge = $('badgeNotificacoes');
+            if (n > 0) { badge.textContent = n > 9 ? '9+' : String(n); badge.style.display = ''; }
+        } catch (_) {}
+    }
+
+    async function carregarAreas() {
+        try {
+            const r = await fetch('/areas', {credentials: 'include'});
+            if (!r.ok) return;
+            (await r.json()).forEach(a => { state.areas[a.id] = a.nome; });
+        } catch (_) {}
+    }
+
+    async function carregarPacientes() {
+        const r = await fetch('/prontuarios/pacientes', {credentials: 'include'});
+        if (!r.ok) {
+            $('listaPacientes').innerHTML = `<div class="pr-vazio"><b>Não foi possível carregar</b>${escapeHtml(await mensagemErro(r, 'Tente novamente.'))}</div>`;
+            return;
+        }
+        state.pacientes = await r.json();
+        renderizarPacientes();
+    }
+
+    function renderizarPacientes() {
+        const termo = normalizar(state.busca);
+        const lista = state.pacientes.filter(p => !termo ||
+            normalizar(`${p.nome} ${p.matricula || ''} ${p.curso || ''}`).includes(termo));
+        set('contadorPacientes', String(state.pacientes.length));
+        const container = $('listaPacientes');
+        if (!state.pacientes.length) {
+            container.innerHTML = '<div class="pr-vazio"><b>Nenhum estudante ainda</b>Os estudantes aparecem aqui após o primeiro agendamento com você.</div>';
+            return;
+        }
+        if (!lista.length) {
+            container.innerHTML = '<div class="pr-vazio">Nenhum estudante encontrado para a busca.</div>';
+            return;
+        }
+        container.innerHTML = lista.map(p => `
+            <button type="button" class="pr-paciente ${state.alunoSelecionado === p.alunoId ? 'ativo' : ''}" data-aluno="${p.alunoId}">
+                <b>${escapeHtml(p.nome)}</b>
+                <small>${escapeHtml([p.matricula, p.curso].filter(Boolean).join(' · ') || 'Sem dados acadêmicos')}</small>
+                <div class="pr-tags">
+                    <span class="pr-tag">${p.totalAtendimentos} atendimento(s)</span>
+                    ${p.pendentesDeRegistro > 0
+                        ? `<span class="pr-tag pendente">${p.pendentesDeRegistro} sem registro</span>`
+                        : (p.registros > 0 ? '<span class="pr-tag ok">Prontuário em dia</span>' : '')}
+                </div>
+            </button>`).join('');
+        container.querySelectorAll('[data-aluno]').forEach(btn =>
+            btn.addEventListener('click', () => selecionarPaciente(Number(btn.dataset.aluno))));
+    }
+
+    async function selecionarPaciente(alunoId, atendimentoParaRegistrar) {
+        state.alunoSelecionado = alunoId;
+        renderizarPacientes();
+        const detalhe = $('detalhePaciente');
+        detalhe.innerHTML = '<div class="pr-vazio">Carregando histórico…</div>';
+        try {
+            const [ra, rr] = await Promise.all([
+                fetch(`/atendimentos/aluno/${alunoId}`, {credentials: 'include'}),
+                fetch(`/prontuarios/aluno/${alunoId}`, {credentials: 'include'})
+            ]);
+            if (!ra.ok) throw new Error(await mensagemErro(ra, 'Não foi possível carregar os atendimentos.'));
+            if (!rr.ok) throw new Error(await mensagemErro(rr, 'Não foi possível carregar o prontuário.'));
+            state.atendimentos = (await ra.json()).sort((a, b) => new Date(b.dataHoraInicio) - new Date(a.dataHoraInicio));
+            state.registros = await rr.json();
+            renderizarDetalhe();
+            if (atendimentoParaRegistrar) {
+                const alvo = state.atendimentos.find(a => a.id === atendimentoParaRegistrar);
+                const jaTem = state.registros.some(r => r.atendimentoId === atendimentoParaRegistrar && r.tipo === 'REGISTRO');
+                if (alvo && alvo.status === 'REALIZADO' && !jaTem) abrirModal('registro', atendimentoParaRegistrar);
+            }
+        } catch (e) {
+            detalhe.innerHTML = `<div class="pr-vazio"><b>Erro</b>${escapeHtml(e.message)}</div>`;
+        }
+    }
+
+    function blocoCampos(r) {
+        const campos = [
+            ['Demanda / queixa', r.demanda], ['Intervenções', r.intervencao],
+            ['Evolução / observações', r.evolucao], ['Encaminhamentos', r.encaminhamentos]
+        ].filter(([, v]) => v);
+        return campos.map(([t, v]) => `<div class="pr-campo"><h4>${t}</h4><p>${escapeHtml(v)}</p></div>`).join('');
+    }
+
+    function renderizarDetalhe() {
+        const paciente = state.pacientes.find(p => p.alunoId === state.alunoSelecionado) || {};
+        const realizados = state.atendimentos.filter(a => a.status === 'REALIZADO').length;
+        const cards = state.atendimentos.map(a => {
+            const principal = state.registros.find(r => r.atendimentoId === a.id && r.tipo === 'REGISTRO');
+            const correcoes = principal
+                ? state.registros.filter(r => r.tipo === 'CORRECAO' && r.registroOriginalId === principal.id)
+                : [];
+            let corpo = '';
+            if (principal) {
+                corpo = `<div class="pr-registro">
+                    ${blocoCampos(principal)}
+                    <div class="pr-meta">Registrado por ${escapeHtml(principal.autorNome)} em ${fmtDataHora(principal.criadoEm)}</div>
+                    ${correcoes.map(c => `
+                        <div class="pr-correcao">
+                            <div class="pr-meta"><b>Correção</b> · ${escapeHtml(c.autorNome)} em ${fmtDataHora(c.criadoEm)}</div>
+                            ${c.motivoCorrecao ? `<div class="pr-campo"><h4>Motivo</h4><p>${escapeHtml(c.motivoCorrecao)}</p></div>` : ''}
+                            ${blocoCampos(c)}
+                        </div>`).join('')}
+                    <div class="pr-acoes"><button type="button" class="pr-btn sec" data-corrigir="${principal.id}" data-atendimento="${a.id}">Adicionar correção</button></div>
+                </div>`;
+            } else if (a.status === 'REALIZADO') {
+                corpo = `<div class="pr-acoes"><button type="button" class="pr-btn" data-registrar="${a.id}">Registrar informações clínicas</button></div>`;
+            } else if (a.status === 'AGENDADO') {
+                corpo = '<div class="pr-meta" style="margin-top:8px">O registro fica disponível após finalizar o atendimento na Agenda.</div>';
+            }
+            return `<article class="pr-atendimento">
+                <div class="pr-atendimento-topo">
+                    <div>
+                        <b>${fmtDataHora(a.dataHoraInicio)}</b>
+                        <small>${escapeHtml(state.areas[a.areaId] ? state.areas[a.areaId].toLowerCase() : 'área não informada')} · ${escapeHtml((a.modalidade || 'presencial').toLowerCase())}</small>
+                    </div>
+                    <span class="pr-status ${escapeHtml(a.status)}">${STATUS[a.status] || escapeHtml(a.status)}</span>
+                </div>
+                ${corpo}
+            </article>`;
+        }).join('');
+
+        $('detalhePaciente').innerHTML = `
+            <div class="pr-detalhe-head">
+                <h2>${escapeHtml(paciente.nome || 'Estudante')}</h2>
+                <p>${escapeHtml([paciente.matricula, paciente.curso].filter(Boolean).join(' · '))}
+                   ${paciente.matricula || paciente.curso ? ' · ' : ''}${state.atendimentos.length} atendimento(s), ${realizados} realizado(s)</p>
+            </div>
+            <div class="pr-timeline">${cards || '<div class="pr-vazio">Nenhum atendimento com este estudante.</div>'}</div>`;
+
+        $('detalhePaciente').querySelectorAll('[data-registrar]').forEach(b =>
+            b.addEventListener('click', () => abrirModal('registro', Number(b.dataset.registrar))));
+        $('detalhePaciente').querySelectorAll('[data-corrigir]').forEach(b =>
+            b.addEventListener('click', () => abrirModal('correcao', Number(b.dataset.atendimento), Number(b.dataset.corrigir))));
+    }
+
+    function abrirModal(modo, atendimentoId, registroId) {
+        state.modal = {modo, atendimentoId, registroId};
+        const correcao = modo === 'correcao';
+        set('modalRegistroTitulo', correcao ? 'Adicionar correção' : 'Registrar atendimento');
+        set('modalRegistroDescricao', correcao
+            ? 'A correção é anexada ao registro original com data e autor; o conteúdo original é preservado.'
+            : 'As informações ficam vinculadas ao estudante e a você. Depois de salvas, não podem ser editadas.');
+        $('campoMotivo').hidden = !correcao;
+        ['campoMotivoCorrecao', 'campoDemanda', 'campoIntervencao', 'campoEvolucao', 'campoEncaminhamentos']
+            .forEach(id => { $(id).value = ''; });
+        $('modalRegistroErro').style.display = 'none';
+        $('btnSalvarRegistro').textContent = correcao ? 'Salvar correção' : 'Salvar registro';
+        $('modalRegistro').classList.add('aberto');
+        setTimeout(() => (correcao ? $('campoMotivoCorrecao') : $('campoDemanda')).focus(), 50);
+    }
+
+    function fecharModal() {
+        $('modalRegistro').classList.remove('aberto');
+        state.modal = null;
+    }
+
+    async function salvarRegistro(event) {
+        event.preventDefault();
+        if (!state.modal) return;
+        const corpo = {
+            demanda: $('campoDemanda').value,
+            intervencao: $('campoIntervencao').value,
+            evolucao: $('campoEvolucao').value,
+            encaminhamentos: $('campoEncaminhamentos').value,
+            motivoCorrecao: $('campoMotivoCorrecao').value
+        };
+        const erro = $('modalRegistroErro');
+        if (![corpo.demanda, corpo.intervencao, corpo.evolucao, corpo.encaminhamentos].some(v => v.trim())) {
+            erro.textContent = 'Preencha ao menos um campo do registro clínico.';
+            erro.style.display = 'block';
+            return;
+        }
+        if (state.modal.modo === 'correcao' && !corpo.motivoCorrecao.trim()) {
+            erro.textContent = 'Informe o motivo da correção.';
+            erro.style.display = 'block';
+            return;
+        }
+        const url = state.modal.modo === 'correcao'
+            ? `/prontuarios/${state.modal.registroId}/correcoes`
+            : `/prontuarios/atendimento/${state.modal.atendimentoId}`;
+        const btn = $('btnSalvarRegistro');
+        const ehCorrecao = state.modal.modo === 'correcao';
+        btn.disabled = true;
+        try {
+            const r = await fetch(url, {
+                method: 'POST', credentials: 'include',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(corpo)
+            });
+            if (!r.ok) throw new Error(await mensagemErro(r, 'Não foi possível salvar o registro.'));
+            fecharModal();
+            toast(ehCorrecao ? 'Correção registrada.' : 'Registro clínico salvo.', 'sucesso');
+            const aluno = state.alunoSelecionado;
+            await carregarPacientes();
+            await selecionarPaciente(aluno);
+        } catch (e) {
+            erro.textContent = e.message;
+            erro.style.display = 'block';
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function ligarEventos() {
+        $('buscaPaciente').addEventListener('input', e => { state.busca = e.target.value; renderizarPacientes(); });
+        $('formRegistro').addEventListener('submit', salvarRegistro);
+        $('btnCancelarRegistro').addEventListener('click', fecharModal);
+        $('modalRegistro').addEventListener('click', e => { if (e.target.id === 'modalRegistro') fecharModal(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.modal) fecharModal(); });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        ligarEventos();
+        const overlay = $('papLoadingOverlay');
+        try {
+            const u = await carregarUsuario();
+            if (!u) return;
+            await Promise.allSettled([carregarAreas(), carregarPacientes(), carregarNotificacoes()]);
+            const alunoParam = Number(params.get('aluno'));
+            const atendimentoParam = Number(params.get('atendimento'));
+            if (alunoParam) await selecionarPaciente(alunoParam, atendimentoParam || null);
+        } finally {
+            if (overlay) overlay.style.display = 'none';
+        }
+    });
+})();
+</script>
+<script src="/js/ui.js"></script>
+</body>
+</html>
