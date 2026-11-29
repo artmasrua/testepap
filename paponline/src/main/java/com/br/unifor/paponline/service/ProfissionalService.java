@@ -127,10 +127,12 @@ public class ProfissionalService {
      */
     private void definirAreaPrincipal(Profissional p) {
         if (p.getAreaId() != null) {
-            if (!areaRepository.existsById(p.getAreaId())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Área de atuação inválida.");
+            if (areaRepository.existsById(p.getAreaId())) {
+                return;
             }
-            return;
+            // Área informada não existe: ignora e tenta deduzir pelo cargo (mantém compatibilidade
+            // com clientes antigos, sem gravar uma referência para uma área inexistente).
+            p.setAreaId(null);
         }
         AreaProfissionalRegra.inferirArea(p.getCargo(), areaRepository.findAll())
                 .ifPresent(area -> p.setAreaId(area.getId()));
