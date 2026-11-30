@@ -89,6 +89,144 @@
 :root[data-theme="dark"] .portal-outline-button { background:var(--portal-card);color:var(--portal-text);border-color:var(--portal-line) }
 :root[data-theme="dark"] .portal-empty,
 :root[data-theme="dark"] .portal-empty-table { background:var(--portal-card);color:var(--portal-muted);border-color:var(--portal-line) }
+
+/* Sidebar compartilhada entre aluno, profissional e administração. */
+.portal-sidebar,
+.pro-sidebar {
+    width: 264px;
+    padding: 26px 18px 18px;
+    background: var(--portal-navy);
+    z-index: 20;
+    box-sizing: border-box;
+}
+
+.portal-brand,
+.pro-brand {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px;
+    margin: 0 0 32px;
+    color: #fff;
+    font-size: 16.8px;
+}
+
+.portal-brand-mark,
+.pro-brand span {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    border-radius: 12px;
+    background: var(--portal-blue);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.portal-navigation,
+.pro-sidebar nav {
+    display: grid;
+    gap: 3px;
+}
+
+.portal-nav-link,
+.side-link,
+.portal-exit,
+.exit-link {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    color: #b8c4dd;
+    font: 500 14px Inter, Arial, sans-serif;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+}
+
+.portal-nav-link:hover,
+.portal-nav-link.active,
+.side-link:hover,
+.side-link.selected,
+.portal-exit,
+.exit-link {
+    background: var(--portal-active);
+    color: #fff;
+}
+
+.portal-nav-icon,
+.nav-ico {
+    width: 18px;
+    flex: none;
+    text-align: center;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.portal-exit,
+.exit-link {
+    min-height: 42px;
+    margin-top: auto;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+}
+
+.portal-sidebar { box-shadow: none; }
+.pro-sidebar { box-shadow: none; }
+
+@media (max-width: 1100px) {
+    .portal-sidebar,
+    .pro-sidebar { width: 220px; }
+}
+
+@media (max-width: 760px) {
+    .portal-sidebar,
+    .pro-sidebar {
+        width: 66px;
+        padding: 18px 7px;
+    }
+
+    .portal-brand,
+    .pro-brand {
+        width: 42px;
+        padding: 0;
+        margin: 0 auto 28px;
+    }
+
+    .portal-brand strong,
+    .pro-brand b { display: none; }
+
+    .portal-navigation,
+    .pro-sidebar nav { gap: 3px; }
+
+    .portal-nav-link,
+    .side-link,
+    .portal-exit,
+    .exit-link {
+        width: 52px;
+        height: 44px;
+        min-height: 44px;
+        justify-content: center;
+        gap: 0;
+        padding: 0;
+    }
+
+    .portal-nav-link > span:not(.portal-nav-icon),
+    .portal-exit > span:not(.portal-nav-icon) { display: none; }
+
+    .side-link,
+    .exit-link { font-size: 0; }
+
+    .portal-nav-icon,
+    .nav-ico { font-size: 19px; }
+}
 /* Overlay exibido enquanto a sessão é validada */
 .pap-loading-overlay{
     position:fixed;
