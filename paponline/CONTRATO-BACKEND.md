@@ -5,12 +5,14 @@ Este contrato descreve o código atualmente presente, não uma promessa de funci
 ## Sessão, autorização e dados pessoais
 
 - `/auth/login` autentica e cria sessão HTTP; a identidade e o perfil são derivados da conta, não de `requestedRole`. O identificador da sessão é regenerado no login e o logout invalida a sessão.
+- `/auth/token` (opcional, só com `PAP_JWT_SECRET`) emite um access token JWT HS256 de 15 minutos para clientes de API, com as mesmas credenciais do login e sem criar sessão. Com `Authorization: Bearer`, o `AuthorizationInterceptor` aplica **as mesmas regras de perfil** da sessão, confere a cada requisição se a conta segue ativa e não suspensa, e dispensa a checagem de origem (o token não é enviado automaticamente pelo navegador). A interface web continua usando sessão. Decisão em `docs/POA-MENSAGERIA-DOCKER-JWT.md`.
 - A sessão expira após 30 minutos. O cookie é HttpOnly, SameSite=Lax e Secure no perfil `prod`.
 - Operações mutáveis de sessões autenticadas validam `Origin`/`Referer` e bloqueiam contexto `Sec-Fetch-Site: cross-site`. A interface deve ser servida pela mesma origem. Requisições de escrita sem origem/referer são recusadas.
 - As rotas de usuário retornam DTOs de aluno, profissional e administrador. A entidade também ignora a senha na serialização. O segredo de recuperação não tem endpoint de leitura.
 - `POST /alunos` é o único cadastro público. `POST /profissionais`, `/admins` e alterações administrativas exigem ADMIN. Alunos consultam seus próprios dados; profissionais consultam alunos/atendimentos com vínculo. Há verificação adicional nos serviços para dados sensíveis.
 - Alunos só veem suas notificações e solicitações. Conversas e mensagens exigem participação; a conversa aluno-profissional requer atendimento registrado. O profissional só vê documentos de solicitações de sua área ou atribuídas a ele; o aluno só os próprios. Administradores não recebem conteúdo de anexos ou solicitações.
 - O conteúdo clínico fica em `RegistroAtendimento`, cifrado com AES-256-GCM (chave `PAP_CLINICAL_KEY`). Só o profissional responsável grava e lê; o setor administrativo recebe apenas dados de agenda (RGN06).
+- Acessos a dados pessoais de estudantes por terceiros (`GET /alunos`, `GET /alunos/{id}`, `GET /atendimentos/aluno/{id}`) e a exportação do titular (`/lgpd/meus-dados`) são gravados pelo aspecto `AcessoDadosPessoaisAspect` na trilha imutável `registro_acesso_dados` (só identificadores), consultável em `GET /lgpd/admin/acessos[?titularId=]` (ADMIN).
 - Exclusão de contas é anonimização/desativação, mantendo os IDs de relacionamentos e registros. Exclusão física de atendimentos foi bloqueada para preservar histórico. O titular exporta os próprios dados (`/lgpd/meus-dados`) e registra pedidos de acesso, correção e exclusão (`/lgpd/solicitacoes`), respondidos pela coordenação (`/lgpd/admin/solicitacoes`).
 
 ## Recuperação de senha e e-mail
@@ -25,7 +27,7 @@ Configure `RESEND_API_KEY` e `PAP_EMAIL_FROM` no ambiente. O endereço remetente
 
 | Grupo | Regras relevantes |
 |---|---|
-| `/auth` | Login, sessão, logout e recuperação de senha |
+| `/auth` | Login, sessão, logout, recuperação de senha e `POST /auth/token` (JWT para clientes de API, opcional) |
 | `/alunos` | Cadastro público; leitura/alteração por titular ou ADMIN; listagem ADMIN |
 | `/profissionais` e `/admins` | Cadastro e gestão administrativa; criação de profissional não é pública |
 | `/atendimentos` | ALUNO vê os próprios, PROFISSIONAL os vinculados à sua agenda; ADMIN consulta agenda, sem prontuário; finalização só pelo responsável |
@@ -36,7 +38,7 @@ Configure `RESEND_API_KEY` e `PAP_EMAIL_FROM` no ambiente. O endereço remetente
 | `/solicitacoes` | Aluno cria/acompanha; profissional analisa somente solicitação com área explícita compatível ou atribuição existente; ADMIN não lê justificativa/anexos |
 | `/prontuarios` | Somente PROFISSIONAL responsável: pacientes, histórico por aluno/atendimento, registro e correções |
 | `/calendario` | Leitura autenticada; criação/edição/remoção ADMIN; bloqueia horários automaticamente |
-| `/lgpd` | Exportação e pedidos do titular; `/lgpd/admin/**` somente ADMIN |
+| `/lgpd` | Exportação e pedidos do titular; `/lgpd/admin/**` somente ADMIN, inclusive `/lgpd/admin/acessos` (trilha de acesso a dados pessoais) |
 | `/usuarios/{id}/foto` | Upload/remoção pelo titular; leitura autenticada |
 | `/vinculos` | ADMIN: status, importação CSV, reverificação e teste de matrícula |
 | `/atendimentos/{id}/falta/justificativa`, `/falta/anular` | Únicas mutações de atendimento permitidas à coordenação (gestão de faltas) |
@@ -72,6 +74,10 @@ O Hibernate usa `update` por padrão no perfil `prod`, sem remoção automática
 | `PAP_CLINICAL_KEY` | sim para prontuário | Frase secreta longa (32+ caracteres) usada para cifrar o registro clínico. Guarde em local seguro: sem ela os registros ficam ilegíveis |
 | `PAP_VINCULO_MODO` | opcional | `auto` (padrão), `api`, `base` ou `desligado` |
 | `PAP_VINCULO_API_URL` / `PAP_VINCULO_API_TOKEN` | opcional | Endpoint institucional `GET ?matricula=` que responde `{"ativo":true,"vinculo":"GRADUACAO","curso":"..."}` |
+| `PAP_JWT_SECRET` | opcional | Habilita JWT para clientes de API (mínimo 32 bytes; menor impede a subida). Vazio = desabilitado |
+| `PAP_JWT_EXPIRACAO_MINUTOS` | opcional | Validade do access token (padrão 15) |
+| `PAP_KAFKA_ENABLED` / `PAP_KAFKA_BOOTSTRAP_SERVERS` | opcional | Evento `aluno.cadastrado` (padrão desligado; sem broker o comportamento é o anterior) |
+| `PAP_LIMITE_RESPOSTA_MS` | opcional | Limite do aviso de lentidão (padrão 2000 ms) |
 
 Nenhum segredo deve ser salvo no repositório. No Render, defina o diretório raiz como `paponline`, configure variáveis, banco, remetente verificado, disco/backups e health check `/health`. O deploy não é executado por este repositório.
 
@@ -156,6 +162,10 @@ Classificação baseada no código desta revisão. **Implementado** indica compo
 | RGN16 | Implementado | `/calendario` (leitura autenticada, edição ADMIN) com feriados 2026/2027 pré-carregados; horários nessas datas são bloqueados e não podem ser publicados/agendados. |
 | RGN17 | Implementado | Cadastro de profissional não é público e serviços exigem perfil ADMIN. |
 | RGN18 | Implementado | Finalização exige profissional responsável e horário de início atingido. |
+
+## Mensageria (Kafka)
+
+Com `PAP_KAFKA_ENABLED=true`, o cadastro de estudante publica `aluno.cadastrado` (tópico `pap.aluno.cadastrado`, chave `alunoId`, payload sem nome/e-mail/telefone) depois do commit. O consumidor do próprio monólito envia boas-vindas ao estudante e avisa a coordenação quando o vínculo ficou `PENDENTE`/`NAO_VERIFICADO`. Falhas: o cadastro não depende do broker; consumo com 3 novas tentativas, DLT `pap.aluno.cadastrado.DLT` e processamento idempotente. Detalhes em `docs/POA-MENSAGERIA-DOCKER-JWT.md`.
 
 ## Testes automatizados desta revisão
 

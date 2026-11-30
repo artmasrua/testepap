@@ -1,0 +1,78 @@
+# PAP Online — execução local reproduzível: aplicação + PostgreSQL + Kafka (KRaft).
+#
+#   cp .env.example .env      # preencha as senhas/chaves (o .env não é versionado)
+#   docker compose up --build
+#
+# A aplicação fica em http://localhost:8080. Este arquivo é só para desenvolvimento e
+# demonstração; o deploy no Render continua usando apenas paponline/Dockerfile.
+name: pap-online
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-paponline}
+      POSTGRES_USER: ${POSTGRES_USER:-pap}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - pap-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  kafka:
+    image: apache/kafka:3.9.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 1
+    volumes:
+      - pap-kafka:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:9092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 15s
+
+  app:
+    build:
+      context: ./paponline
+    depends_on:
+      db:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-paponline}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-pap}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      PAP_CONSENT_VERSION: ${PAP_CONSENT_VERSION:-1.0}
+      PAP_CLINICAL_KEY: ${PAP_CLINICAL_KEY:?defina PAP_CLINICAL_KEY no .env}
+      PAP_JWT_SECRET: ${PAP_JWT_SECRET:-}
+      PAP_KAFKA_ENABLED: "true"
+      PAP_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      PAP_VINCULO_MODO: ${PAP_VINCULO_MODO:-auto}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      PAP_EMAIL_FROM: ${PAP_EMAIL_FROM:-}
+      # Só no ambiente local (http://localhost): o perfil prod força cookie Secure, que
+      # exige HTTPS fora de localhost. Em produção (Render) esta linha não existe.
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "false"
+
+volumes:
+  pap-db:
+  pap-kafka:

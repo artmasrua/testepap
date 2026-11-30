@@ -1,10 +1,12 @@
 package com.br.unifor.paponline.controller;
 
+import com.br.unifor.paponline.aop.AcessoDadosPessoais;
 import com.br.unifor.paponline.dto.AlterarSenhaRequest;
 import com.br.unifor.paponline.dto.AlunoCadastroRequest;
 import com.br.unifor.paponline.dto.AlunoResponse;
 import com.br.unifor.paponline.entidades.Aluno;
 import com.br.unifor.paponline.service.AlunoService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -29,11 +31,14 @@ public class AlunoController {
     }
 
     @GetMapping
+    @AcessoDadosPessoais(recurso = "ALUNOS_LISTA", finalidade = "Gestão de cadastros de estudantes pela coordenação")
     public List<AlunoResponse> listar() {
         return service.listar().stream().map(AlunoResponse::from).collect(Collectors.toList());
     }
 
     @GetMapping("/{id}")
+    @AcessoDadosPessoais(recurso = "ALUNO_PERFIL", finalidade = "Consulta de dados cadastrais do estudante",
+            titularParametro = "id", registrarProprioTitular = false)
     public AlunoResponse buscar(@PathVariable Long id) {
         return AlunoResponse.from(service.buscar(id));
     }
@@ -50,9 +55,10 @@ public class AlunoController {
     }
 
     @DeleteMapping("/{id}")
-    public void excluir(@PathVariable Long id, HttpSession session) {
+    public void excluir(@PathVariable Long id, HttpServletRequest request) {
         service.excluir(id);
-        if (session.getAttribute("usuarioId") instanceof Number userId && userId.longValue() == id) {
+        HttpSession session = request.getSession(false); // não cria sessão para clientes JWT
+        if (session != null && session.getAttribute("usuarioId") instanceof Number userId && userId.longValue() == id) {
             session.invalidate();
         }
     }

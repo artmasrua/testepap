@@ -1,6 +1,9 @@
 package com.br.unifor.paponline.controller;
 
+import com.br.unifor.paponline.aop.AcessoDadosPessoais;
 import com.br.unifor.paponline.dto.SolicitacaoLgpdResponse;
+import com.br.unifor.paponline.entidades.RegistroAcessoDados;
+import com.br.unifor.paponline.repository.RegistroAcessoDadosRepository;
 import com.br.unifor.paponline.service.LgpdService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -16,6 +19,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -34,9 +38,11 @@ public class LgpdController {
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
     private final LgpdService service;
+    private final RegistroAcessoDadosRepository acessosRepository;
 
     /** Download dos próprios dados em JSON (acesso/portabilidade). */
     @GetMapping("/meus-dados")
+    @AcessoDadosPessoais(recurso = "LGPD_EXPORTACAO", finalidade = "Portabilidade/acesso do titular aos próprios dados")
     public ResponseEntity<byte[]> meusDados() throws Exception {
         byte[] conteudo = JSON.writerWithDefaultPrettyPrinter()
                 .writeValueAsString(service.meusDados())
@@ -61,6 +67,17 @@ public class LgpdController {
     @GetMapping("/admin/solicitacoes")
     public List<SolicitacaoLgpdResponse> todas() {
         return service.listarTodas();
+    }
+
+    /**
+     * Trilha de acessos a dados pessoais gravada pelo aspecto AcessoDadosPessoaisAspect
+     * (últimos 200 registros, opcionalmente de um titular).
+     */
+    @GetMapping("/admin/acessos")
+    public List<RegistroAcessoDados> acessos(@RequestParam(required = false) Long titularId) {
+        return titularId == null
+                ? acessosRepository.findTop200ByOrderByOcorridoEmDesc()
+                : acessosRepository.findTop200ByTitularIdOrderByOcorridoEmDesc(titularId);
     }
 
     @PatchMapping("/admin/solicitacoes/{id}")

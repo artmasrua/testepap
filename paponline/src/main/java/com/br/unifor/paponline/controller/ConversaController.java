@@ -3,7 +3,7 @@ package com.br.unifor.paponline.controller;
 import com.br.unifor.paponline.entidades.Conversa;
 import com.br.unifor.paponline.entidades.Mensagem;
 import com.br.unifor.paponline.service.ConversaService;
-import jakarta.servlet.http.HttpSession;
+import com.br.unifor.paponline.config.SessionContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -24,9 +24,10 @@ public class ConversaController {
      */
     @PostMapping
     public Conversa obterOuCriar(@RequestParam(required = false) Long alunoId,
-                                 @RequestParam(required = false) Long profissionalId,
-                                 HttpSession session) {
-        if ("ADMIN".equals(session.getAttribute("perfil"))) {
+                                 @RequestParam(required = false) Long profissionalId) {
+        // Perfil vem do SessionContext, preenchido pelo interceptor tanto para sessão quanto para JWT.
+        SessionContext.SessionInfo sessao = SessionContext.get();
+        if (sessao != null && "ADMIN".equals(sessao.perfil())) {
             return service.criarComCoordenacao(profissionalId, alunoId);
         }
         return service.obterOuCriar(alunoId, profissionalId);

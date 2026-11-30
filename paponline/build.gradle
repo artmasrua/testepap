@@ -22,6 +22,10 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	// POA (Spring AOP + AspectJ weaver); no Boot 4 substitui o antigo spring-boot-starter-aop
+	implementation 'org.springframework.boot:spring-boot-starter-aspectj'
+	// Mensageria: evento aluno.cadastrado (só conecta com PAP_KAFKA_ENABLED=true)
+	implementation 'org.springframework.boot:spring-boot-starter-kafka'
 	implementation 'org.springframework.security:spring-security-crypto'
 	implementation 'com.fasterxml.jackson.core:jackson-databind'
 	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'

@@ -5,6 +5,7 @@ import com.br.unifor.paponline.dto.AdministradorCadastroRequest;
 import com.br.unifor.paponline.dto.AdministradorResponse;
 import com.br.unifor.paponline.entidades.Administrador;
 import com.br.unifor.paponline.service.AdministradorService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -48,9 +49,10 @@ public class AdministradorController {
     }
 
     @DeleteMapping("/{id}")
-    public void excluir(@PathVariable Long id, HttpSession session) {
+    public void excluir(@PathVariable Long id, HttpServletRequest request) {
         service.excluir(id);
-        if (session.getAttribute("usuarioId") instanceof Number userId && userId.longValue() == id) {
+        HttpSession session = request.getSession(false); // não cria sessão para clientes JWT
+        if (session != null && session.getAttribute("usuarioId") instanceof Number userId && userId.longValue() == id) {
             session.invalidate();
         }
     }

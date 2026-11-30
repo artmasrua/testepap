@@ -1,5 +1,7 @@
 package com.br.unifor.paponline.service;
 
+import com.br.unifor.paponline.mensageria.AlunoCadastradoEvento;
+import org.springframework.context.ApplicationEventPublisher;
 import com.br.unifor.paponline.config.SessionContext;
 import com.br.unifor.paponline.entidades.Aluno;
 import com.br.unifor.paponline.repository.AlunoRepository;
@@ -34,6 +36,7 @@ public class AlunoService {
     private final AtendimentoRepository atendimentoRepository;
     private final com.br.unifor.paponline.repository.FotoPerfilRepository fotoPerfilRepository;
     private final VinculoInstitucionalService vinculoService;
+    private final ApplicationEventPublisher eventos;
 
     @Value("${pap.consent.version:1.0}")
     private String versaoTermoConsentimento;
@@ -61,7 +64,11 @@ public class AlunoService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage());
         }
         aluno.setSenha(passwordEncoder.encode(aluno.getSenha()));
-        return repository.save(aluno);
+        Aluno salvo = repository.save(aluno);
+        // Observer: quem se interessa pelo cadastro (ex.: ponte Kafka) reage ao evento,
+        // sem o cadastro depender de mensageria. Ver mensageria/AlunoCadastradoEvento.
+        eventos.publishEvent(AlunoCadastradoEvento.de(salvo));
+        return salvo;
     }
 
     public List<Aluno> listar() {

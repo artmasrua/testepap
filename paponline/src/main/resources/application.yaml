@@ -9,6 +9,18 @@ spring:
   h2:
     console:
       enabled: false
+  kafka:
+    # Usado só quando PAP_KAFKA_ENABLED=true (ver mensageria/ e docker-compose.yml).
+    bootstrap-servers: ${PAP_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+    producer:
+      acks: all
+      properties:
+        # Broker fora do ar não pode segurar a requisição do usuário por 60 s (padrão do Kafka).
+        max.block.ms: 3000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
   servlet:
     multipart:
       enabled: true
@@ -41,3 +53,20 @@ pap:
     modo: ${PAP_VINCULO_MODO:auto}
     api-url: ${PAP_VINCULO_API_URL:}
     api-token: ${PAP_VINCULO_API_TOKEN:}
+  # JWT para clientes de API (a interface web continua usando sessão HTTP).
+  # Vazio = desabilitado. Defina PAP_JWT_SECRET (>= 32 bytes) para habilitar.
+  jwt:
+    secret: ${PAP_JWT_SECRET:}
+    expiracao-minutos: ${PAP_JWT_EXPIRACAO_MINUTOS:15}
+  # Mensageria (evento aluno.cadastrado). Desligada por padrão, inclusive no Render.
+  kafka:
+    enabled: ${PAP_KAFKA_ENABLED:false}
+    grupo: pap-notificacoes
+    topicos:
+      aluno-cadastrado: pap.aluno.cadastrado
+    retry:
+      tentativas: 3
+      intervalo-ms: 1000
+  # POA: aviso em log quando um endpoint passa do RNF de desempenho.
+  desempenho:
+    limite-ms: ${PAP_LIMITE_RESPOSTA_MS:2000}

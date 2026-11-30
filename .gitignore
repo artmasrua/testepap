@@ -1,0 +1,2 @@
+# Variáveis locais do docker compose (podem conter senhas/chaves)
+.env

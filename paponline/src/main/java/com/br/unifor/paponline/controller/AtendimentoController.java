@@ -1,5 +1,6 @@
 package com.br.unifor.paponline.controller;
 
+import com.br.unifor.paponline.aop.AcessoDadosPessoais;
 import com.br.unifor.paponline.dto.AtendimentoRequest;
 import com.br.unifor.paponline.dto.FaltaRequest;
 import com.br.unifor.paponline.dto.RemarcarAtendimentoRequest;
@@ -45,6 +46,8 @@ public class AtendimentoController {
     }
 
     @GetMapping("/aluno/{alunoId}")
+    @AcessoDadosPessoais(recurso = "ATENDIMENTOS_ALUNO", finalidade = "Histórico de atendimentos do estudante",
+            titularParametro = "alunoId", registrarProprioTitular = false)
     public List<Atendimento> listarPorAluno(@PathVariable Long alunoId) {
         return service.listarPorAluno(alunoId);
     }

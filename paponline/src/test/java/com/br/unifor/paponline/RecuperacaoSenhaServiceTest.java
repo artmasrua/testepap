@@ -249,7 +249,7 @@ class RecuperacaoSenhaServiceTest {
     @Test
     void recoveryHttpResponseNeverContainsCode() {
         RecuperacaoSenhaService recovery = mock(RecuperacaoSenhaService.class);
-        AuthController controller = new AuthController(mock(UsuarioService.class), recovery);
+        AuthController controller = new AuthController(mock(UsuarioService.class), recovery, mock(com.br.unifor.paponline.config.JwtService.class));
 
         Map<String, String> response = controller.recuperar(Map.of("identifier", "student@example.edu"));
 
@@ -261,7 +261,7 @@ class RecuperacaoSenhaServiceTest {
     @Test
     void nonexistentAccountAndDeliveryFailureHaveIdenticalHttpResponses() throws Exception {
         RecuperacaoSenhaService recovery = mock(RecuperacaoSenhaService.class);
-        AuthController controller = new AuthController(mock(UsuarioService.class), recovery);
+        AuthController controller = new AuthController(mock(UsuarioService.class), recovery, mock(com.br.unifor.paponline.config.JwtService.class));
         MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         String requestBody = "{\"identifier\":\"student@example.edu\"}";
 

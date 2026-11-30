@@ -1,5 +1,6 @@
 package com.br.unifor.paponline.controller;
 
+import com.br.unifor.paponline.config.JwtService;
 import com.br.unifor.paponline.entidades.Administrador;
 import com.br.unifor.paponline.entidades.Aluno;
 import com.br.unifor.paponline.entidades.Profissional;
@@ -11,7 +12,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -31,38 +34,16 @@ public class AuthController {
 
     private final UsuarioService usuarioService;
     private final RecuperacaoSenhaService recuperacaoService;
+    private final JwtService jwtService;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> body, HttpServletRequest request) {
-        String identifier = body.get("identifier");
-        String password = body.get("password");
-        String requestedRole = body.get("requestedRole");
-
-        if (identifier == null || identifier.isBlank() || password == null || password.isBlank()) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", "Informe e-mail/telefone e senha."));
+        Credenciais credenciais = autenticarCredenciais(body);
+        if (credenciais.erro() != null) {
+            return credenciais.erro();
         }
-
-        Optional<Usuario> opt;
-        try {
-            opt = usuarioService.autenticar(identifier, password);
-        } catch (ResponseStatusException ex) {
-            return ResponseEntity.status(ex.getStatusCode())
-                    .body(Map.of("message", ex.getReason() == null ? "Erro" : ex.getReason()));
-        }
-
-        if (opt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("message", "Credenciais inválidas."));
-        }
-
-        Usuario u = opt.get();
-        String tipo = detectarTipo(u);
-
-        if (requestedRole != null && !roleBateComTipo(requestedRole, tipo)) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("message", "O perfil selecionado não corresponde à conta."));
-        }
+        Usuario u = credenciais.usuario();
+        String tipo = credenciais.tipo();
 
         HttpSession session = request.getSession(true);
         request.changeSessionId();
@@ -70,6 +51,67 @@ public class AuthController {
         session.setAttribute("perfil", tipo);
 
         return ResponseEntity.ok(montarResposta(u, tipo));
+    }
+
+    /**
+     * Emite um access token JWT para clientes de API (integrações, testes, apps).
+     * Mesmas credenciais e regras do /auth/login, mas não cria sessão nem cookie.
+     * O navegador do PAP continua usando a sessão HTTP.
+     */
+    @PostMapping("/token")
+    public ResponseEntity<?> token(@RequestBody Map<String, String> body) {
+        if (!jwtService.habilitado()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Autenticação por token não está habilitada neste ambiente."));
+        }
+        Credenciais credenciais = autenticarCredenciais(body);
+        if (credenciais.erro() != null) {
+            return credenciais.erro();
+        }
+        JwtService.TokenEmitido emitido = jwtService.emitir(credenciais.usuario().getId(), credenciais.tipo());
+        Map<String, Object> resp = new HashMap<>(montarResposta(credenciais.usuario(), credenciais.tipo()));
+        resp.put("access_token", emitido.token());
+        resp.put("token_type", "Bearer");
+        resp.put("expires_in", jwtService.validadeSegundos());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(resp);
+    }
+
+    private record Credenciais(Usuario usuario, String tipo, ResponseEntity<?> erro) {
+        static Credenciais falha(HttpStatusCode status, String mensagem) {
+            return new Credenciais(null, null, ResponseEntity.status(status).body(Map.of("message", mensagem)));
+        }
+    }
+
+    /** Validação de credenciais compartilhada por /auth/login (sessão) e /auth/token (JWT). */
+    private Credenciais autenticarCredenciais(Map<String, String> body) {
+        String identifier = body == null ? null : body.get("identifier");
+        String password = body == null ? null : body.get("password");
+        String requestedRole = body == null ? null : body.get("requestedRole");
+
+        if (identifier == null || identifier.isBlank() || password == null || password.isBlank()) {
+            return Credenciais.falha(HttpStatus.BAD_REQUEST, "Informe e-mail/telefone e senha.");
+        }
+
+        Optional<Usuario> opt;
+        try {
+            opt = usuarioService.autenticar(identifier, password);
+        } catch (ResponseStatusException ex) {
+            return Credenciais.falha(ex.getStatusCode(), ex.getReason() == null ? "Erro" : ex.getReason());
+        }
+
+        if (opt.isEmpty()) {
+            return Credenciais.falha(HttpStatus.UNAUTHORIZED, "Credenciais inválidas.");
+        }
+
+        Usuario u = opt.get();
+        String tipo = detectarTipo(u);
+
+        if (requestedRole != null && !roleBateComTipo(requestedRole, tipo)) {
+            return Credenciais.falha(HttpStatus.UNAUTHORIZED, "O perfil selecionado não corresponde à conta.");
+        }
+        return new Credenciais(u, tipo, null);
     }
 
     @GetMapping("/session")

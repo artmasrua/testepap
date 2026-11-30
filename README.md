@@ -8,12 +8,14 @@ Sistema web monolítico do Programa de Apoio Psicopedagógico (PAP) da Universid
 
 - Java 21 e Spring Boot 4.1
 - Spring MVC, Spring Data JPA, Hibernate e Bean Validation
-- Sessões HTTP, perfis ALUNO/PROFISSIONAL/ADMIN e BCrypt
+- Sessões HTTP (navegador) e JWT HS256 opcional (clientes de API), perfis ALUNO/PROFISSIONAL/ADMIN e BCrypt
+- Spring AOP (trilha LGPD de acesso a dados pessoais e monitoramento do tempo de resposta)
+- Apache Kafka (evento `aluno.cadastrado`, opcional, ligado no docker compose)
 - H2 para desenvolvimento/testes locais; PostgreSQL no perfil `prod`
 - HTML/CSS/JavaScript em `paponline/src/main/resources/static/`
-- Gradle e Docker
+- Gradle, Docker e Docker Compose
 
-O fluxo é `navegador → Spring MVC → services → repositories/JPA → banco`. Não há frontend publicado separadamente nem arquitetura de microserviços.
+O fluxo é `navegador → Spring MVC → services → repositories/JPA → banco`. Não há frontend publicado separadamente nem arquitetura de microserviços: o Kafka é usado dentro do próprio monólito (produtor e consumidor). Decisões e roteiro de teste de POA, Kafka, Docker e JWT: [`docs/POA-MENSAGERIA-DOCKER-JWT.md`](docs/POA-MENSAGERIA-DOCKER-JWT.md). Padrões de projeto: [`docs/PADROES-DE-PROJETO.md`](docs/PADROES-DE-PROJETO.md).
 
 ## Funcionalidades presentes no backend
 
@@ -37,6 +39,15 @@ SPRING_PROFILES_ACTIVE=local ./gradlew bootRun
 ```
 
 O perfil local usa H2 em arquivo (`paponline/data/`), não cria contas de demonstração por padrão e mantém o console H2 desligado. Para habilitá-lo explicitamente, defina `PAP_H2_CONSOLE_ENABLED=true`; para carregar dados de demonstração apenas fora de produção, defina `PAP_DEMO_SEED=true`.
+
+### Com Docker Compose (aplicação + PostgreSQL + Kafka)
+
+```bash
+cp .env.example .env      # preencha POSTGRES_PASSWORD e PAP_CLINICAL_KEY
+docker compose up --build # http://localhost:8080
+```
+
+O compose usa o mesmo `paponline/Dockerfile` do Render, perfil `prod` e Kafka ligado. O `.env` não é versionado. Roteiro de demonstração do evento: [`docs/POA-MENSAGERIA-DOCKER-JWT.md`](docs/POA-MENSAGERIA-DOCKER-JWT.md#3-docker).
 
 ## Testes e build
 
@@ -66,6 +77,11 @@ Para produção, ative `SPRING_PROFILES_ACTIVE=prod` e configure:
 | `PAP_VINCULO_MODO` | Verificação de vínculo: `auto` (padrão), `api`, `base` ou `desligado` |
 | `PAP_VINCULO_API_URL`, `PAP_VINCULO_API_TOKEN` | API institucional da Unifor, se disponível (ver CONTRATO-BACKEND.md) |
 | `PAP_SESSION_COOKIE_SECURE` | Cookie Secure; produção força `true` |
+| `PAP_JWT_SECRET` | Opcional: habilita `POST /auth/token` e `Authorization: Bearer` para clientes de API (mínimo 32 bytes). Vazio = desabilitado |
+| `PAP_JWT_EXPIRACAO_MINUTOS` | Opcional: validade do token (padrão 15) |
+| `PAP_KAFKA_ENABLED` | Opcional: `true` liga o evento `aluno.cadastrado` no Kafka (padrão `false`; o Render não precisa de broker) |
+| `PAP_KAFKA_BOOTSTRAP_SERVERS` | Endereço do broker quando o Kafka está ligado (padrão `localhost:9092`) |
+| `PAP_LIMITE_RESPOSTA_MS` | Opcional: limite do aviso de lentidão do aspecto de desempenho (padrão 2000) |
 
 Não versionar arquivos com valores secretos. O envio de e-mail falha fechado sem as variáveis do Resend e não devolve código de recuperação.
 

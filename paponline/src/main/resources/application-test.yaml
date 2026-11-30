@@ -10,3 +10,10 @@ spring:
   h2:
     console:
       enabled: false
+
+pap:
+  # Chave fictícia, só para os testes de JWT (não é usada em nenhum ambiente real).
+  jwt:
+    secret: chave-de-teste-jwt-somente-para-testes-automatizados
+  kafka:
+    enabled: false

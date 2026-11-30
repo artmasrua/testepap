@@ -3,6 +3,7 @@ package com.br.unifor.paponline;
 import com.br.unifor.paponline.entidades.Aluno;
 import com.br.unifor.paponline.entidades.Administrador;
 import com.br.unifor.paponline.entidades.Profissional;
+import com.br.unifor.paponline.mensageria.AlunoCadastradoEvento;
 import com.br.unifor.paponline.repository.AlunoRepository;
 import com.br.unifor.paponline.repository.AdministradorRepository;
 import com.br.unifor.paponline.repository.ProfissionalRepository;
@@ -16,6 +17,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -26,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -35,6 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
+@RecordApplicationEvents
 class AlunoCadastroAutenticacaoIntegrationTest {
 
     private static final String VALID_STUDENT_BODY = """
@@ -67,6 +72,60 @@ class AlunoCadastroAutenticacaoIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private ApplicationEvents applicationEvents;
+
+    @Test
+    void registrationPublishesAlunoCadastradoDomainEventWithoutPersonalData() throws Exception {
+        MvcResult registration = mockMvc.perform(post("/alunos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_STUDENT_BODY))
+                .andExpect(status().isOk())
+                .andReturn();
+        long alunoId = objectMapper.readTree(registration.getResponse().getContentAsString()).get("id").asLong();
+
+        java.util.List<AlunoCadastradoEvento> eventos =
+                applicationEvents.stream(AlunoCadastradoEvento.class).toList();
+        assertEquals(1, eventos.size());
+        assertEquals(alunoId, eventos.get(0).alunoId());
+        assertEquals("aluno.cadastrado", eventos.get(0).tipo());
+        assertFalse(eventos.get(0).paraJson().contains("estudante.teste@example.edu"));
+    }
+
+    @Test
+    void jwtTokenAuthenticatesApiClientWithSameRoleRulesAndNoSession() throws Exception {
+        MvcResult registration = mockMvc.perform(post("/alunos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_STUDENT_BODY))
+                .andExpect(status().isOk())
+                .andReturn();
+        long alunoId = objectMapper.readTree(registration.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(post("/auth/token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"identifier\":\"estudante.teste@example.edu\",\"password\":\"Errada1234\"}"))
+                .andExpect(status().isUnauthorized());
+
+        MvcResult tokenResult = mockMvc.perform(post("/auth/token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"identifier\":\"estudante.teste@example.edu\",\"password\":\"Teste1234\",\"requestedRole\":\"student\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertNull(tokenResult.getRequest().getSession(false), "/auth/token não cria sessão");
+        JsonNode tokenJson = objectMapper.readTree(tokenResult.getResponse().getContentAsString());
+        assertEquals("Bearer", tokenJson.get("token_type").asText());
+        assertEquals("ALUNO", tokenJson.get("tipo").asText());
+        String bearer = "Bearer " + tokenJson.get("access_token").asText();
+
+        // Próprio cadastro: permitido. Relatórios da coordenação: proibido (mesma regra da sessão).
+        mockMvc.perform(get("/alunos/" + alunoId).header("Authorization", bearer))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/relatorios/resumo").header("Authorization", bearer))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/notificacoes/usuario/" + alunoId).header("Authorization", "Bearer token-invalido"))
+                .andExpect(status().isUnauthorized());
+    }
 
     @Test
     void registrationPersistsBcryptAndNewStudentCanLoginAndLogout() throws Exception {
