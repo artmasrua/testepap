@@ -130,7 +130,12 @@
 .portal-navigation,
 .pro-sidebar nav {
     display: grid;
+    flex: 1 1 auto;
     gap: 3px;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+    overscroll-behavior: contain;
 }
 
 .portal-nav-link,
