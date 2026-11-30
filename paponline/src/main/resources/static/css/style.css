@@ -1604,6 +1604,18 @@ input:focus, select:focus, textarea:focus {
     flex: 1
 }
 
+.portal-chat-compose,
+.admin-chat-compose,
+.pro-chat-compose {
+    align-items: center;
+}
+
+.portal-chat-compose input,
+.admin-chat-compose input,
+.pro-chat-compose input {
+    margin: 0 !important;
+}
+
 .filter-bar {
     display: flex;
     gap: 8px;
