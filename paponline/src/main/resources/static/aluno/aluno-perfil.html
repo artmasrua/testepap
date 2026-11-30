@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PAP Online | Meu perfil</title>
   <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/portais.css">
   <link rel="stylesheet" href="/css/paletas.css">
@@ -81,7 +82,7 @@
       flex-shrink:0;
       transition:background .15s;
     }
-    .perfil-perigo button:hover{ background:#ffe0db; }
+    .perfil-perigo button:hover{ background:var(--danger-bg, #ffe0db); }
 
     @media (max-width:760px){
       .perfil-perigo{ flex-direction:column; align-items:stretch; }
@@ -579,16 +580,7 @@
     }
 
     function desativarConta() {
-      const confirmado = confirm(
-              'Tem certeza que deseja desativar sua conta?\n\n' +
-              'Você perderá acesso ao PAP Online e não poderá mais agendar atendimentos ou enviar solicitações.'
-      );
-      if (!confirmado) return;
-
-      alert(
-              'A desativação de conta é realizada pela coordenação do PAP.\n\n' +
-              'Entre em contato com o setor responsável para concluir esta ação.'
-      );
+      // A exclusão da conta é tratada por /js/conta-extras.js (com confirmação em modal).
     }
 
     function ligarEventos() {

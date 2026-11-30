@@ -31,5 +31,11 @@ public abstract class Usuario {
 
     private Boolean ativo = true;
 
+    /**
+     * Suspensão temporária pela coordenação: a conta fica inativa, mas os dados são
+     * mantidos e ela pode ser reativada. (Exclusão = anonimização definitiva.)
+     */
+    private Boolean suspenso = false;
+
     private LocalDateTime dataCadastro = LocalDateTime.now();
 }

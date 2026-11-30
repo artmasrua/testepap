@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PAP Online | Histórico de atendimentos</title>
   <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/portais.css">
   <link rel="stylesheet" href="/css/paletas.css">
@@ -301,7 +302,8 @@
         ).length;
         const faltas = atendimentos.filter(a => a.status === 'FALTA');
         const semestreAtual = agora.getMonth() < 6 ? 1 : 2;
-        const faltasSemestreAtual = faltas.filter(a => {
+        const naoJustificadas = faltas.filter(a => a.faltaJustificada !== true);
+        const faltasSemestreAtual = naoJustificadas.filter(a => {
           const dataFalta = new Date(a.dataHoraInicio);
           if (Number.isNaN(dataFalta.getTime())) return false;
           const semestreDaFalta = dataFalta.getMonth() < 6 ? 1 : 2;
@@ -310,7 +312,11 @@
         }).length;
         const resumoFaltas = document.getElementById('faltasResumo');
         if (resumoFaltas) {
-          resumoFaltas.textContent = `Faltas registradas: ${faltas.length} no total · ${faltasSemestreAtual} no semestre atual. Para consultar cada ocorrência, selecione “Faltas” no filtro de status abaixo.`;
+          const justificadas = faltas.length - naoJustificadas.length;
+          resumoFaltas.textContent = `Faltas registradas: ${faltas.length} no total`
+                  + (justificadas ? ` (${justificadas} justificada${justificadas > 1 ? 's' : ''})` : '')
+                  + ` · ${faltasSemestreAtual} de 3 sem justificativa no semestre atual (com 3, novos agendamentos ficam suspensos).`
+                  + ' Para consultar cada ocorrência, selecione “Faltas” no filtro de status abaixo.';
         }
 
         set('statTotal', String(total));
@@ -406,7 +412,7 @@
             </div>
           </td>
           <td>${modalidade}</td>
-          <td><span class="portal-pill ${info.classe}">${info.rotulo}</span></td>
+          <td><span class="portal-pill ${info.classe}" ${a.justificativaFalta ? `title="${escapeHtml(a.justificativaFalta)}"` : ''}>${info.rotulo}${a.status === 'FALTA' && a.faltaJustificada ? ' justificada' : ''}</span></td>
           <td>${acoes}</td>
         </tr>`;
       }).join('');

@@ -39,6 +39,8 @@ Configure `RESEND_API_KEY` e `PAP_EMAIL_FROM` no ambiente. O endereço remetente
 | `/lgpd` | Exportação e pedidos do titular; `/lgpd/admin/**` somente ADMIN |
 | `/usuarios/{id}/foto` | Upload/remoção pelo titular; leitura autenticada |
 | `/vinculos` | ADMIN: status, importação CSV, reverificação e teste de matrícula |
+| `/atendimentos/{id}/falta/justificativa`, `/falta/anular` | Únicas mutações de atendimento permitidas à coordenação (gestão de faltas) |
+| `/profissionais/{id}/suspender`, `/reativar`, `/senha/redefinir` (idem `/alunos`) | ADMIN: suspensão reversível, reativação e redefinição de senha |
 | `/health` | Retorna somente `{"status":"UP"}`; não divulga banco, ambiente ou credenciais |
 
 O campo `areaId` da solicitação é opcional para manter compatibilidade com telas legadas. Se ausente, o profissional não pode analisá-la até que exista atribuição autorizada; falta uma tela/fluxo de coordenação para atribuição de área.
@@ -140,7 +142,7 @@ Classificação baseada no código desta revisão. **Implementado** indica compo
 | RGN02 | Parcial | `VinculoInstitucionalService`: API institucional (PAP_VINCULO_API_URL) ou base CSV importada pela coordenação; matrícula inativa/inexistente bloqueia o cadastro. Depende de a Unifor fornecer a API ou a base. |
 | RGN03 | Implementado | Um atendimento `AGENDADO` por aluno e área; encerrado/cancelado libera nova reserva. |
 | RGN04 | Implementado | Cancelamento/remarcação pelo aluno exigem 24h; cancelamento posterior vira falta. |
-| RGN05 | Parcial | Três faltas no semestre bloqueiam agendamento; não há diferenciação de justificadas nem calendário acadêmico. |
+| RGN05 | Implementado | Falta registrada com ou sem justificativa (`PATCH /atendimentos/{id}/falta`); só faltas sem justificativa contam para o bloqueio de 3 no semestre. Coordenação e profissional justificam/removem justificativa (`/falta/justificativa`) e a coordenação anula faltas indevidas (`/falta/anular`). |
 | RGN06 | Implementado | `/prontuarios` só aceita PROFISSIONAL (interceptor + serviço) e apenas o responsável pelo atendimento; ADMIN e aluno recebem 403. |
 | RGN07 | Implementado | Cadastro exige aceite após leitura até o fim, registra data e versão e publica o texto com menção a LGPD e aprovação provisória da coordenação. |
 | RGN08 | Implementado | Anonimização de cadastro e foto; agenda e prontuário preservados; a exportação informa a data mínima de retenção (5 anos após o último atendimento). Não há expurgo automático. |

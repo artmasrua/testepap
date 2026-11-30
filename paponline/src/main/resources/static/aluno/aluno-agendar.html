@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PAP Online | Agendar atendimento</title>
   <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/portais.css">
   <link rel="stylesheet" href="/css/paletas.css">
@@ -40,7 +41,7 @@
       font-size: 11px;
       font-weight: 700;
     }
-    .agendar-stepper .step.current { color: var(--blue, #2059dc); }
+    .agendar-stepper .step.current { color: var(--info, #2059dc); }
     .agendar-stepper .step.current .step-num {
       background: var(--blue, #2059dc);
       color: #fff;
@@ -53,7 +54,7 @@
     .agendar-stepper .divisor {
       flex: 1;
       height: 1px;
-      background: #e4eaf2;
+      background: var(--surface-alt, #e4eaf2);
       min-width: 20px;
     }
 
@@ -88,7 +89,7 @@
     }
     .area-card.selecionada {
       border-color: var(--blue, #2059dc);
-      background: #f0f5ff;
+      background: var(--info-bg, #f0f5ff);
       box-shadow: 0 0 0 3px rgba(32,89,220,.10);
     }
     .area-card-icone {
@@ -96,7 +97,7 @@
       height: 38px;
       border-radius: 10px;
       background: var(--info-bg, #e8f0ff);
-      color: var(--blue, #2059dc);
+      color: var(--info, #2059dc);
       display: grid;
       place-items: center;
       font-size: 18px;
@@ -141,7 +142,7 @@
     }
     .prof-card.selecionado {
       border-color: var(--blue, #2059dc);
-      background: #f0f5ff;
+      background: var(--info-bg, #f0f5ff);
       box-shadow: 0 0 0 3px rgba(32,89,220,.10);
     }
     .prof-avatar {
@@ -193,7 +194,7 @@
     .dia-header .badge-qtd {
       font-size: 10px;
       font-weight: 600;
-      color: var(--blue, #2059dc);
+      color: var(--info, #2059dc);
       background: var(--info-bg, #e8f0ff);
       padding: 2px 7px;
       border-radius: 99px;
@@ -216,7 +217,7 @@
     .slot-btn:hover {
       border-color: var(--accent-soft, #7ba1f5);
       background: var(--surface-alt, #f7faff);
-      color: var(--blue, #2059dc);
+      color: var(--info, #2059dc);
     }
     .slot-btn.selecionado {
       background: var(--blue, #2059dc);
@@ -246,7 +247,7 @@
     .modal-card:hover { border-color: var(--accent-soft, #7ba1f5); background: var(--surface-alt, #f7faff); }
     .modal-card.selecionada {
       border-color: var(--blue, #2059dc);
-      background: #f0f5ff;
+      background: var(--info-bg, #f0f5ff);
       box-shadow: 0 0 0 3px rgba(32,89,220,.10);
     }
     .modal-icone {
@@ -254,7 +255,7 @@
       height: 36px;
       border-radius: 9px;
       background: var(--info-bg, #e8f0ff);
-      color: var(--blue, #2059dc);
+      color: var(--info, #2059dc);
       display: grid;
       place-items: center;
       font-size: 16px;
@@ -723,14 +724,14 @@
       overlay.innerHTML = `
         <div role="alertdialog" aria-modal="true" aria-labelledby="papErroAgendamentoTitulo"
              style="background:var(--surface, #fff);width:min(480px,100%);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.30);overflow:hidden;display:flex;flex-direction:column;">
-          <header style="display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line, #e4eaf2);background:#fff5f5;">
+          <header style="display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line, #e4eaf2);background:var(--danger-bg, #fff5f5);">
             <span aria-hidden="true" style="width:30px;height:30px;border-radius:50%;background:var(--danger-bg, #fdecea);color:var(--danger, #b42318);display:grid;place-items:center;font-weight:800;font-size:16px;flex-shrink:0;">!</span>
             <h3 id="papErroAgendamentoTitulo" style="margin:0;font-size:15px;color:var(--text-strong, #1f2937);font-weight:700;">Não foi possível agendar</h3>
           </header>
           <div style="padding:18px 20px;">
             <p style="font-size:13px;color:var(--text-strong, #374151);line-height:1.6;margin:0;white-space:pre-line;">${escapeHtml(texto)}</p>
           </div>
-          <footer style="display:flex;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line, #e4eaf2);background:#fafbfd;">
+          <footer style="display:flex;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line, #e4eaf2);background:var(--surface-alt, #fafbfd);">
             <button type="button" id="papErroAgendamentoOK"
                     style="padding:9px 20px;border:0;border-radius:8px;background:var(--blue, #2059dc);color:#fff;font:600 12px Inter,Arial,sans-serif;cursor:pointer;">
               Entendi

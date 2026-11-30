@@ -20,6 +20,8 @@ import java.util.stream.Collectors;
 public class AlunoController {
 
     private final AlunoService service;
+    private final com.br.unifor.paponline.service.UsuarioService usuarioService;
+    private final com.br.unifor.paponline.repository.UsuarioRepository usuarioRepositorio;
 
     @PostMapping
     public AlunoResponse criar(@Valid @RequestBody AlunoCadastroRequest request) {
@@ -52,6 +54,35 @@ public class AlunoController {
         service.excluir(id);
         if (session.getAttribute("usuarioId") instanceof Number userId && userId.longValue() == id) {
             session.invalidate();
+        }
+    }
+
+    /** Coordenação: suspensão temporária (mantém os dados; pode ser reativada). */
+    @PatchMapping("/{id}/suspender")
+    public AlunoResponse suspender(@PathVariable Long id) {
+        exigirTipo(id);
+        return AlunoResponse.from((Aluno) usuarioService.suspender(id));
+    }
+
+    @PatchMapping("/{id}/reativar")
+    public AlunoResponse reativar(@PathVariable Long id) {
+        exigirTipo(id);
+        return AlunoResponse.from((Aluno) usuarioService.reativar(id));
+    }
+
+    /** Coordenação redefine a senha (o usuário pode trocá-la depois no próprio perfil). */
+    @PatchMapping("/{id}/senha/redefinir")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void redefinirSenha(@PathVariable Long id,
+                               @RequestBody com.br.unifor.paponline.dto.RedefinirSenhaRequest req) {
+        exigirTipo(id);
+        usuarioService.redefinirSenhaPelaCoordenacao(id, req == null ? null : req.novaSenha());
+    }
+
+    private void exigirTipo(Long id) {
+        if (!(usuarioRepositorio.findById(id).orElse(null) instanceof Aluno)) {
+            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Aluno não encontrado.");
         }
     }
 }

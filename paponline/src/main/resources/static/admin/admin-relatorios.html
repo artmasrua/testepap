@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PAP Online | Relatórios</title>
   <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/portais.css">
   <link rel="stylesheet" href="/css/paletas.css">
@@ -60,7 +61,7 @@
       margin-left:auto;
       transition:all .15s;
     }
-    .rel-btn-exportar:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--blue, #2059dc); }
+    .rel-btn-exportar:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--info, #2059dc); }
     .rel-exportar-grupo{ display:flex; gap:8px; margin-left:auto; }
     .rel-exportar-grupo .rel-btn-exportar{ margin-left:0; }
     .rel-btn-pdf{ background:var(--blue,#2059dc); color:#fff; border-color:var(--blue,#2059dc); }
@@ -92,7 +93,7 @@
       font-size:18px;
       flex-shrink:0;
     }
-    .rel-stat-ico.blue{ background:var(--info-bg, #e8f0ff); color:var(--blue, #2059dc); }
+    .rel-stat-ico.blue{ background:var(--info-bg, #e8f0ff); color:var(--info, #2059dc); }
     .rel-stat-ico.green{ background:var(--success-bg, #e5f6ef); color:var(--success, #0b8b61); }
     .rel-stat-ico.orange{ background:var(--warning-bg, #fff1df); color:var(--warning, #c35b0b); }
     .rel-stat-ico.red{ background:var(--danger-bg, #ffeae8); color:var(--danger, #d42f26); }
@@ -247,7 +248,7 @@
       flex-shrink:0;
     }
     .rel-ranking-item:nth-child(1) .rel-ranking-pos{ background:#ffd700; color:#7c5e00; }
-    .rel-ranking-item:nth-child(2) .rel-ranking-pos{ background:#e0e0e0; color:#555; }
+    .rel-ranking-item:nth-child(2) .rel-ranking-pos{ background:var(--surface-alt, #e0e0e0); color:#555; }
     .rel-ranking-item:nth-child(3) .rel-ranking-pos{ background:#f0c8a0; color:#7c4a10; }
     .rel-ranking-avatar{
       width:32px;
@@ -282,7 +283,7 @@
     .rel-ranking-valor{
       font-size:13px;
       font-weight:700;
-      color:var(--blue, #2059dc);
+      color:var(--info, #2059dc);
       flex-shrink:0;
     }
 
@@ -366,6 +367,9 @@
       </a>
       <a class="portal-nav-link" href="/admin/admin-alunos.html">
         <span class="portal-nav-icon">♧</span><span>Alunos</span>
+      </a>
+      <a class="portal-nav-link" href="/admin/admin-atendimentos.html">
+        <span class="portal-nav-icon" data-icon="history"></span><span>Atendimentos</span>
       </a>
       <a class="portal-nav-link" href="/admin/admin-mensagens.html">
         <span class="portal-nav-icon">✉</span><span>Mensagens</span>

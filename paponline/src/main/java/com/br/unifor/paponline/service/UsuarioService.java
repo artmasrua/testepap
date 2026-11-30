@@ -70,6 +70,10 @@ public class UsuarioService {
         Usuario u = opt.get();
         if (!passwordEncoder.matches(senha, u.getSenha())) return Optional.empty();
 
+        if (Boolean.TRUE.equals(u.getSuspenso())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Conta suspensa pela coordenação do PAP. Entre em contato para reativá-la.");
+        }
         if (Boolean.FALSE.equals(u.getAtivo())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                     "Conta desativada. Entre em contato com a coordenação do PAP.");
@@ -102,6 +106,61 @@ public class UsuarioService {
 
         u.setSenha(passwordEncoder.encode(novaSenha));
         repository.save(u);
+    }
+
+    /** Suspensão temporária (ADMIN). Mantém os dados; o usuário perde o acesso até ser reativado. */
+    public Usuario suspender(Long id) {
+        exigirCoordenacao();
+        Usuario u = buscar(id);
+        if (Boolean.TRUE.equals(u.getSuspenso())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Esta conta já está suspensa.");
+        }
+        if (Boolean.FALSE.equals(u.getAtivo())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Esta conta foi excluída (anonimizada) e não pode ser suspensa.");
+        }
+        u.setSuspenso(true);
+        u.setAtivo(false);
+        return repository.save(u);
+    }
+
+    /** Reativa uma conta suspensa (ADMIN). Contas excluídas/anonimizadas não podem voltar. */
+    public Usuario reativar(Long id) {
+        exigirCoordenacao();
+        Usuario u = buscar(id);
+        if (!Boolean.TRUE.equals(u.getSuspenso())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    Boolean.FALSE.equals(u.getAtivo())
+                            ? "Contas excluídas são anonimizadas (LGPD) e não podem ser reativadas."
+                            : "Esta conta já está ativa.");
+        }
+        u.setSuspenso(false);
+        u.setAtivo(true);
+        return repository.save(u);
+    }
+
+    /** A coordenação redefine a senha de outro usuário (sem exigir a senha atual). */
+    public void redefinirSenhaPelaCoordenacao(Long id, String novaSenha) {
+        SessionContext.SessionInfo ctx = exigirCoordenacao();
+        if (ctx.userId().equals(id)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Para alterar a sua própria senha, use Perfil > Segurança.");
+        }
+        Usuario u = buscar(id);
+        if (Boolean.FALSE.equals(u.getAtivo()) && !Boolean.TRUE.equals(u.getSuspenso())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Esta conta foi excluída.");
+        }
+        validarSenha(novaSenha);
+        u.setSenha(passwordEncoder.encode(novaSenha));
+        repository.save(u);
+    }
+
+    private SessionContext.SessionInfo exigirCoordenacao() {
+        SessionContext.SessionInfo ctx = SessionContext.get();
+        if (ctx == null || !"ADMIN".equals(ctx.perfil())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Somente a coordenação pode realizar esta ação.");
+        }
+        return ctx;
     }
 
     private void validarSenha(String senha) {

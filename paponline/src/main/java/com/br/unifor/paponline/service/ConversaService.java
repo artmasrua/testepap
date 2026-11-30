@@ -27,6 +27,7 @@ public class ConversaService {
     private final MensagemRepository mensagemRepository;
     private final UsuarioRepository usuarioRepository;
     private final AtendimentoRepository atendimentoRepository;
+    private final NotificacaoService notificacaoService;
 
     @Transactional
     public Conversa obterOuCriar(Long alunoId, Long profissionalId) {
@@ -153,6 +154,11 @@ public class ConversaService {
 
     public List<Mensagem> listarMensagens(Long conversaId) {
         exigirParticipante(buscarConversa(conversaId));
+        // Abrir a conversa marca como lidas as notificações de mensagem dela.
+        SessionContext.SessionInfo sessao = SessionContext.get();
+        if (sessao != null && notificacaoService != null) {
+            notificacaoService.marcarMensagensDaConversaComoLidas(sessao.userId(), conversaId);
+        }
         return mensagemRepository.findByConversaIdOrderByEnviadaEmAsc(conversaId);
     }
 
@@ -187,6 +193,7 @@ public class ConversaService {
         conversa.setAtualizadoEm(LocalDateTime.now());
         conversaRepository.save(conversa);
 
+        notificarDestinatarios(conversa, efetivoRemetente);
         return salva;
     }
 
@@ -223,6 +230,20 @@ public class ConversaService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sessão expirada.");
         }
         return sessao;
+    }
+
+    /** Avisa os outros participantes; não inclui o texto da mensagem na notificação (privacidade). */
+    private void notificarDestinatarios(Conversa conversa, Long remetenteId) {
+        if (notificacaoService == null) return;
+        String remetente = usuarioRepository.findById(remetenteId)
+                .map(u -> "ADMIN".equals(SessionContext.get() == null ? null : SessionContext.get().perfil())
+                        ? "Coordenação do PAP" : u.getNome())
+                .orElse("PAP Online");
+        for (Long destinatario : new Long[]{conversa.getAlunoId(), conversa.getProfissionalId(), conversa.getAdminId()}) {
+            if (destinatario != null && !Objects.equals(destinatario, remetenteId)) {
+                notificacaoService.notificarMensagem(destinatario, remetente, conversa.getId());
+            }
+        }
     }
 
     private void exigirParticipante(Conversa conversa) {

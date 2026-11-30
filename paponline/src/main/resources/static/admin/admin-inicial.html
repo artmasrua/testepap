@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PAP Online | Painel administrativo</title>
   <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/portais.css">
   <link rel="stylesheet" href="/css/paletas.css">
@@ -53,7 +54,7 @@
       font-size:15px;
       flex-shrink:0;
     }
-    .admin-atividade-ico.blue{ background:var(--info-bg, #e8f0ff); color:var(--blue, #2059dc); }
+    .admin-atividade-ico.blue{ background:var(--info-bg, #e8f0ff); color:var(--info, #2059dc); }
     .admin-atividade-ico.green{ background:var(--success-bg, #e5f6ef); color:var(--success, #0b8b61); }
     .admin-atividade-ico.orange{ background:var(--warning-bg, #fff1df); color:var(--warning, #c35b0b); }
     .admin-atividade-ico.purple{ background:var(--purple-bg, #f0e8ff); color:var(--purple, #7732d9); }
@@ -83,7 +84,7 @@
       white-space:nowrap;
     }
     .admin-tabela-status.EM_ANALISE{ background:var(--warning-bg, #fff1df); color:var(--warning, #c35b0b); }
-    .admin-tabela-status.ENVIADA{ background:var(--info-bg, #eaf1ff); color:var(--blue, #2059dc); }
+    .admin-tabela-status.ENVIADA{ background:var(--info-bg, #eaf1ff); color:var(--info, #2059dc); }
     .admin-tabela-status.DEFERIDA{ background:var(--success-bg, #e5f6ef); color:var(--success, #0b8b61); }
     .admin-tabela-status.INDEFERIDA{ background:var(--danger-bg, #ffeae8); color:var(--danger, #d42f26); }
     .admin-tabela-status.PENDENTE_DOCUMENTACAO{ background:var(--purple-bg, #f0e8ff); color:var(--purple, #7732d9); }
@@ -115,6 +116,9 @@
       </a>
       <a class="portal-nav-link" href="/admin/admin-alunos.html">
         <span class="portal-nav-icon">♧</span><span>Alunos</span>
+      </a>
+      <a class="portal-nav-link" href="/admin/admin-atendimentos.html">
+        <span class="portal-nav-icon" data-icon="history"></span><span>Atendimentos</span>
       </a>
       <a class="portal-nav-link" href="/admin/admin-mensagens.html">
         <span class="portal-nav-icon">✉</span><span>Mensagens</span>

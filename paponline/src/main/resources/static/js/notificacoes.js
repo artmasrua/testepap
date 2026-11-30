@@ -34,18 +34,24 @@
         return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
     }
 
-    function urlPorTipo(tipo) {
-        const isProf = state.perfil === 'PROFISSIONAL';
+    function urlPorTipo(tipo, n) {
+        const perfil = state.perfil === 'PROFISSIONAL' ? 'profissional'
+            : state.perfil === 'ADMIN' ? 'admin' : 'aluno';
         switch (tipo) {
             case 'AGENDAMENTO':
             case 'LEMBRETE_24H':
-                return isProf
-                    ? '/profissional/profissional-agenda.html'
-                    : '/aluno/aluno-historico.html';
+                return perfil === 'profissional' ? '/profissional/profissional-agenda.html'
+                    : perfil === 'admin' ? '/admin/admin-atendimentos.html'
+                        : '/aluno/aluno-historico.html';
             case 'SOLICITACAO':
-                return isProf
-                    ? '/profissional/profissional-solicitacoes.html'
-                    : '/aluno/aluno-adaptacoes.html';
+            case 'SOLICITACAO_ATRASADA':
+                return perfil === 'profissional' ? '/profissional/profissional-solicitacoes.html'
+                    : perfil === 'admin' ? '/admin/admin-inicial.html'
+                        : '/aluno/aluno-adaptacoes.html';
+            case 'MENSAGEM':
+                return `/${perfil}/${perfil}-mensagens.html${n && n.referenciaId ? '?conversa=' + n.referenciaId : ''}`;
+            case 'LGPD':
+                return perfil === 'admin' ? '/admin/admin-lgpd.html' : `/${perfil}/${perfil}-perfil.html#papLgpd`;
             default:
                 return null;
         }
@@ -92,7 +98,7 @@
             : ''}
                 </div>
                 ${naoLidas > 0
-            ? `<button type="button" data-marcar-todas style="border:0;background:none;color:var(--blue, #2059dc);font-size:11px;font-weight:700;cursor:pointer;padding:4px">Marcar todas como lidas</button>`
+            ? `<button type="button" data-marcar-todas style="border:0;background:none;color:var(--info, #2059dc);font-size:11px;font-weight:700;cursor:pointer;padding:4px">Marcar todas como lidas</button>`
             : ''}
             </div>
             <div style="flex:1;overflow-y:auto;padding:6px" data-lista></div>
@@ -192,7 +198,7 @@
 
         if (!n.lida) await marcarLida(id);
 
-        const destino = urlPorTipo(n.tipo);
+        const destino = urlPorTipo(n.tipo, n);
         if (destino) {
             fechar();
             window.location.href = destino;

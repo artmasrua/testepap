@@ -131,6 +131,7 @@ public class AlunoService {
         a.setVinculo(null);
         a.setSenha(passwordEncoder.encode(UUID.randomUUID().toString()));
         a.setAtivo(false);
+        a.setSuspenso(false);
         repository.save(a);
     }
 

@@ -22,7 +22,8 @@ class ConversaServiceTest {
     private final MensagemRepository mensagens = mock(MensagemRepository.class);
     private final UsuarioRepository usuarios = mock(UsuarioRepository.class);
     private final AtendimentoRepository atendimentos = mock(AtendimentoRepository.class);
-    private final ConversaService service = new ConversaService(conversas, mensagens, usuarios, atendimentos);
+    private final ConversaService service = new ConversaService(conversas, mensagens, usuarios, atendimentos,
+            mock(com.br.unifor.paponline.service.NotificacaoService.class));
 
     @AfterEach
     void clearContext() {

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PAP Online | Mensagens</title>
   <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/portais.css">
   <link rel="stylesheet" href="/css/paletas.css">
@@ -27,7 +28,7 @@
       height: 56px;
       border-radius: 50%;
       background: var(--info-bg, #e8f0ff);
-      color: var(--blue, #2059dc);
+      color: var(--info, #2059dc);
       display: grid;
       place-items: center;
       font-size: 24px;
@@ -138,7 +139,7 @@
     }
     .modal-box select:focus { border-color: var(--accent-soft, #7da3f7); }
     .modal-box .modal-dica { margin: 10px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted, #64738d); }
-    .modal-box .modal-dica a { color: var(--blue, #2059dc); font-weight: 600; }
+    .modal-box .modal-dica a { color: var(--info, #2059dc); font-weight: 600; }
     .modal-actions {
       display: flex;
       gap: 9px;
@@ -831,6 +832,12 @@
         carregarConversas(),
         carregarNotificacoes()
       ]);
+
+      // Aberto a partir de uma notificação de mensagem: já abre a conversa.
+
+      const conversaDaUrl = Number(new URLSearchParams(location.search).get('conversa'));
+
+      if (conversaDaUrl && state.conversas.some(c => c.id === conversaDaUrl)) selecionarConversa(conversaDaUrl);
     });
   })();
 </script>

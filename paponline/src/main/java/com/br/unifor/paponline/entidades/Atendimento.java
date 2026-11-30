@@ -26,4 +26,16 @@ public class Atendimento {
 
     private String status;
     private LocalDateTime dataCriacao;
+
+    /** RGN05: falta justificada não conta para o bloqueio de 3 faltas no semestre. */
+    private Boolean faltaJustificada;
+
+    @jakarta.persistence.Column(length = 500)
+    private String justificativaFalta;
+
+    private LocalDateTime faltaAvaliadaEm;
+    private Long faltaAvaliadaPorId;
+
+    @jakarta.persistence.Column(length = 20)
+    private String faltaAvaliadaPorPerfil;
 }

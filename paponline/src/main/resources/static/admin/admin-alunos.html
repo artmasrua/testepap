@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PAP Online | Alunos</title>
   <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/portais.css">
   <link rel="stylesheet" href="/css/paletas.css">
@@ -70,7 +71,7 @@
       margin-left:auto;
       transition:all .15s;
     }
-    .admin-btn-exportar:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--blue, #2059dc); }
+    .admin-btn-exportar:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--info, #2059dc); }
 
     /* ========== Stats ========== */
     .admin-stats{
@@ -97,7 +98,7 @@
       font-size:17px;
       flex-shrink:0;
     }
-    .admin-stat-ico.blue{ background:var(--info-bg, #e8f0ff); color:var(--blue, #2059dc); }
+    .admin-stat-ico.blue{ background:var(--info-bg, #e8f0ff); color:var(--info, #2059dc); }
     .admin-stat-ico.purple{ background:var(--purple-bg, #f0e8ff); color:var(--purple, #7732d9); }
     .admin-stat-ico.green{ background:var(--success-bg, #e5f6ef); color:var(--success, #0b8b61); }
     .admin-stat-ico.orange{ background:var(--warning-bg, #fff1df); color:var(--warning, #c35b0b); }
@@ -189,8 +190,14 @@
       font-weight:700;
       white-space:nowrap;
     }
-    .admin-tabela-pill.graduacao{ background:var(--info-bg, #eaf1ff); color:var(--blue, #2059dc); }
+    .admin-tabela-pill.graduacao{ background:var(--info-bg, #eaf1ff); color:var(--info, #2059dc); }
     .admin-tabela-pill.pos{ background:var(--purple-bg, #f0e8ff); color:var(--purple, #7732d9); }
+    .admin-tabela-pill.suspenso{ background:var(--warning-bg, #fff8df); color:var(--warning, #8a5a00); }
+    .admin-tabela-pill.inativo{ background:var(--surface-alt, #eef1f7); color:var(--muted, #64738d); }
+    .admin-acao.warning:hover{ border-color:var(--warning-border, #f5d67a); color:var(--warning, #8a5a00); }
+    .admin-acao.success:hover{ border-color:var(--success-border, #b8e4d3); color:var(--success, #0b8b61); }
+    .admin-acao.danger:hover{ border-color:var(--danger-border, #f7c9c4); color:var(--danger, #d42f26); }
+    a.admin-acao{ display:inline-grid; place-items:center; text-decoration:none; }
     .admin-tabela-pill.ativo{ background:var(--success-bg, #e5f6ef); color:var(--success, #0b8b61); }
 
     .admin-tabela-acoes{
@@ -211,7 +218,7 @@
       font-size:13px;
       transition:all .15s;
     }
-    .admin-acao:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--blue, #2059dc); }
+    .admin-acao:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--info, #2059dc); }
 
     .admin-empty-table{
       padding:40px 20px;
@@ -354,7 +361,7 @@
       border:1px solid var(--line, #dfe6f1);
       color:var(--muted, #64738d);
     }
-    .modal-btn.cancel:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--blue, #2059dc); }
+    .modal-btn.cancel:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--info, #2059dc); }
     .modal-btn.primary{
       background:var(--blue, #2059dc);
       color:#fff;
@@ -398,6 +405,9 @@
       </a>
       <a class="portal-nav-link active" href="/admin/admin-alunos.html">
         <span class="portal-nav-icon">♧</span><span>Alunos</span>
+      </a>
+      <a class="portal-nav-link" href="/admin/admin-atendimentos.html">
+        <span class="portal-nav-icon" data-icon="history"></span><span>Atendimentos</span>
       </a>
       <a class="portal-nav-link" href="/admin/admin-mensagens.html">
         <span class="portal-nav-icon">✉</span><span>Mensagens</span>
@@ -701,8 +711,7 @@
     function calcularStats() {
       const total = state.alunos.length;
 
-      // Backend não tem campo "ativo" — considera todos com vínculo ativo
-      const ativos = total;
+      const ativos = state.alunos.filter(a => a.ativo !== false).length;
       const graduacao = state.alunos.filter(a => a.vinculo === 'GRADUACAO').length;
       const pos = state.alunos.filter(a => a.vinculo === 'POS_GRADUACAO').length;
 
@@ -761,12 +770,17 @@
           </span>
         </td>
         <td>
-          <span class="admin-tabela-pill ${a.ativo === false ? 'inativo' : 'ativo'}">${a.ativo === false ? 'Inativo' : 'Ativo'}</span>
+          <span class="admin-tabela-pill ${a.ativo !== false ? 'ativo' : a.suspenso ? 'suspenso' : 'inativo'}">${a.ativo !== false ? 'Ativo' : a.suspenso ? 'Suspenso' : 'Excluído'}</span>
           ${a.vinculoStatus ? `<small class="pap-vinculo-status ${escapeHtml(a.vinculoStatus)}" title="Verificação de vínculo com a Unifor (RGN02)">${({ATIVO:'Vínculo confirmado',NAO_VERIFICADO:'Vínculo não verificado',PENDENTE:'Verificação pendente',INATIVO:'Vínculo inativo',NAO_ENCONTRADO:'Matrícula não encontrada'})[a.vinculoStatus] || escapeHtml(a.vinculoStatus)}</small>` : ''}
         </td>
         <td>
           <div class="admin-tabela-acoes">
-            <button class="admin-acao" data-detalhe="${a.id}" title="Ver detalhes" aria-label="Ver detalhes" type="button">i</button>
+            <button class="admin-acao" data-detalhe="${a.id}" title="Ver detalhes" aria-label="Ver detalhes de ${escapeHtml(a.nome)}" type="button">i</button>
+            <a class="admin-acao" href="/admin/admin-atendimentos.html?aluno=${a.id}" title="Histórico de atendimentos e faltas" aria-label="Histórico de ${escapeHtml(a.nome)}">☰</a>
+            ${a.ativo === false && !a.suspenso ? '' : (a.suspenso
+              ? `<button class="admin-acao success" data-reativar="${a.id}" title="Reativar" aria-label="Reativar ${escapeHtml(a.nome)}" type="button">▶</button>`
+              : `<button class="admin-acao warning" data-suspender="${a.id}" title="Suspender temporariamente" aria-label="Suspender ${escapeHtml(a.nome)}" type="button">⏸</button>`)}
+            ${a.ativo === false && !a.suspenso ? '' : `<button class="admin-acao danger" data-excluir="${a.id}" title="Excluir (anonimizar)" aria-label="Excluir ${escapeHtml(a.nome)}" type="button">✕</button>`}
           </div>
         </td>
       </tr>
@@ -776,6 +790,36 @@
       tbody.querySelectorAll('[data-detalhe]').forEach(btn => {
         btn.addEventListener('click', () => abrirDetalhe(Number(btn.dataset.detalhe)));
       });
+      tbody.querySelectorAll('[data-suspender]').forEach(btn => btn.addEventListener('click', () => acaoConta(Number(btn.dataset.suspender), 'suspender')));
+      tbody.querySelectorAll('[data-reativar]').forEach(btn => btn.addEventListener('click', () => acaoConta(Number(btn.dataset.reativar), 'reativar')));
+      tbody.querySelectorAll('[data-excluir]').forEach(btn => btn.addEventListener('click', () => acaoConta(Number(btn.dataset.excluir), 'excluir')));
+    }
+
+    // ---------- 5b. Suspender / reativar / excluir ----------
+    async function acaoConta(id, acao) {
+      const aluno = state.alunos.find(a => a.id === id);
+      const nome = aluno ? aluno.nome : 'o estudante';
+      const textos = {
+        suspender: [`${nome} perderá o acesso ao PAP Online, mas os dados e o histórico são mantidos. Você pode reativar a qualquer momento.`,
+          { titulo: 'Suspender estudante', confirmar: 'Suspender' }],
+        reativar: [`${nome} voltará a acessar o PAP Online.`, { titulo: 'Reativar estudante', confirmar: 'Reativar' }],
+        excluir: [`Os dados de identificação de ${nome} serão anonimizados (LGPD) e a conta não poderá ser reativada. O histórico de atendimentos é mantido por 5 anos, sem identificação. Para um afastamento temporário, use "Suspender".`,
+          { titulo: 'Excluir estudante', confirmar: 'Excluir definitivamente', perigo: true }]
+      };
+      const ok = await PAPDialogo.confirmar(textos[acao][0], textos[acao][1]);
+      if (!ok) return;
+      const r = acao === 'excluir'
+              ? await fetch(`/alunos/${id}`, { method: 'DELETE', credentials: 'include' })
+              : await fetch(`/alunos/${id}/${acao}`, { method: 'PATCH', credentials: 'include' });
+      if (!r.ok) {
+        const erro = await r.json().catch(() => ({}));
+        PAPDialogo.alerta(erro.message || 'Não foi possível concluir a ação.', { tipo: 'erro' });
+        return;
+      }
+      if (window.PAPUI && PAPUI.toast) {
+        PAPUI.toast({ suspender: 'Estudante suspenso.', reativar: 'Estudante reativado.', excluir: 'Conta do estudante excluída.' }[acao], 'sucesso');
+      }
+      await carregarAlunos();
     }
 
     // ---------- 6. Detalhe ----------

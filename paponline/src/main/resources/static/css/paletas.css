@@ -106,3 +106,9 @@
 /* Texto de destaque (títulos) — usado pelas telas no lugar de cores fixas. */
 :root { --text-strong: #0f1b33; }
 :root[data-theme="dark"] { --text-strong: #f1f5fc; }
+
+/* Borda de alerta (amarelo) usada em avisos e modais. */
+:root { --warning-border: #f5d67a; }
+:root[data-theme="dark"] { --warning-border: #6b5a1f; }
+:root[data-palette="protanopia"], :root[data-palette="deuteranopia"], :root[data-palette="tritanopia"] { --warning-border: #d9c27a; }
+:root[data-theme="dark"][data-palette] { --warning-border: #6b5a1f; }

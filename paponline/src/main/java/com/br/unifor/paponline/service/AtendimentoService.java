@@ -2,6 +2,7 @@ package com.br.unifor.paponline.service;
 
 import com.br.unifor.paponline.config.SessionContext;
 import com.br.unifor.paponline.dto.AtendimentoRequest;
+import com.br.unifor.paponline.dto.FaltaRequest;
 import com.br.unifor.paponline.dto.RemarcarAtendimentoRequest;
 import com.br.unifor.paponline.entidades.AreaServico;
 import com.br.unifor.paponline.entidades.Atendimento;
@@ -286,6 +287,15 @@ public class AtendimentoService {
     /** Registro manual de falta pelo profissional responsável, após o início do atendimento. */
     @Transactional
     public Atendimento registrarFalta(Long id) {
+        return registrarFalta(id, null);
+    }
+
+    /**
+     * Registro manual de falta, com ou sem justificativa (RGN05). Falta justificada
+     * (ex.: atestado, problema de saúde comunicado) não conta para o bloqueio de agendamentos.
+     */
+    @Transactional
+    public Atendimento registrarFalta(Long id, FaltaRequest req) {
         Atendimento atendimento = buscarEntidade(id);
         exigirProfissionalResponsavel(atendimento);
         validarStatusEmAberto(atendimento);
@@ -293,10 +303,101 @@ public class AtendimentoService {
             throw erro(HttpStatus.BAD_REQUEST, "A falta só pode ser registrada após o início do horário agendado.");
         }
         atendimento.setStatus(FALTA);
+        aplicarJustificativa(atendimento, req);
         Atendimento salvo = repository.save(atendimento);
-        auditoriaService.registrar(salvo, "REGISTRAR_FALTA");
+        auditoriaService.registrar(salvo, Boolean.TRUE.equals(salvo.getFaltaJustificada())
+                ? "REGISTRAR_FALTA_JUSTIFICADA" : "REGISTRAR_FALTA");
         return salvo;
     }
+
+    /**
+     * Justifica ou remove a justificativa de uma falta já registrada.
+     * Permitido ao profissional responsável e à coordenação (gestão de faltas).
+     */
+    @Transactional
+    public Atendimento avaliarFalta(Long id, FaltaRequest req) {
+        Atendimento atendimento = buscarEntidade(id);
+        exigirCoordenacaoOuProfissionalResponsavel(atendimento);
+        if (!FALTA.equals(atendimento.getStatus())) {
+            throw erro(HttpStatus.CONFLICT, "Somente atendimentos com falta registrada podem ter a falta avaliada.");
+        }
+        if (req == null || req.justificada() == null) {
+            throw erro(HttpStatus.BAD_REQUEST, "Informe se a falta é justificada.");
+        }
+        aplicarJustificativa(atendimento, req);
+        Atendimento salvo = repository.save(atendimento);
+        boolean justificada = Boolean.TRUE.equals(salvo.getFaltaJustificada());
+        auditoriaService.registrar(salvo, justificada ? "JUSTIFICAR_FALTA" : "REMOVER_JUSTIFICATIVA_FALTA");
+        notificacaoService.criar(salvo.getAlunoId(),
+                justificada ? "Falta justificada" : "Justificativa de falta removida",
+                "A falta do atendimento de " + formatarData(salvo.getDataHoraInicio())
+                        + (justificada ? " foi justificada e não conta para o limite de faltas do semestre."
+                        : " voltou a contar para o limite de 3 faltas do semestre."),
+                "AGENDAMENTO", salvo.getId());
+        return salvo;
+    }
+
+    /** A coordenação pode anular uma falta registrada por engano: o atendimento passa a CANCELADO. */
+    @Transactional
+    public Atendimento anularFalta(Long id, String motivo) {
+        Atendimento atendimento = buscarEntidade(id);
+        SessionContext.SessionInfo sessao = exigirSessao();
+        if (!"ADMIN".equals(sessao.perfil())) {
+            throw erro(HttpStatus.FORBIDDEN, "Somente a coordenação pode anular faltas.");
+        }
+        if (!FALTA.equals(atendimento.getStatus())) {
+            throw erro(HttpStatus.CONFLICT, "Este atendimento não está registrado como falta.");
+        }
+        String texto = motivo == null ? "" : motivo.trim();
+        if (texto.isEmpty()) throw erro(HttpStatus.BAD_REQUEST, "Informe o motivo da anulação.");
+        if (texto.length() > 450) throw erro(HttpStatus.BAD_REQUEST, "O motivo pode ter no máximo 450 caracteres.");
+        atendimento.setStatus(CANCELADO);
+        atendimento.setFaltaJustificada(null);
+        atendimento.setJustificativaFalta("Falta anulada pela coordenação: " + texto);
+        atendimento.setFaltaAvaliadaEm(agora());
+        atendimento.setFaltaAvaliadaPorId(sessao.userId());
+        atendimento.setFaltaAvaliadaPorPerfil(sessao.perfil());
+        Atendimento salvo = repository.save(atendimento);
+        auditoriaService.registrar(salvo, "ANULAR_FALTA");
+        notificacaoService.criar(salvo.getAlunoId(), "Falta anulada",
+                "A falta do atendimento de " + formatarData(salvo.getDataHoraInicio())
+                        + " foi anulada pela coordenação e não conta mais no seu histórico de faltas.",
+                "AGENDAMENTO", salvo.getId());
+        return salvo;
+    }
+
+    private void aplicarJustificativa(Atendimento atendimento, FaltaRequest req) {
+        SessionContext.SessionInfo sessao = exigirSessao();
+        boolean justificada = req != null && Boolean.TRUE.equals(req.justificada());
+        String texto = req == null || req.justificativa() == null ? "" : req.justificativa().trim();
+        if (justificada && texto.isEmpty()) {
+            throw erro(HttpStatus.BAD_REQUEST, "Descreva a justificativa da falta.");
+        }
+        if (texto.length() > 500) {
+            throw erro(HttpStatus.BAD_REQUEST, "A justificativa pode ter no máximo 500 caracteres.");
+        }
+        atendimento.setFaltaJustificada(justificada);
+        atendimento.setJustificativaFalta(texto.isEmpty() ? null : texto);
+        atendimento.setFaltaAvaliadaEm(agora());
+        atendimento.setFaltaAvaliadaPorId(sessao.userId());
+        atendimento.setFaltaAvaliadaPorPerfil(sessao.perfil());
+    }
+
+    private void exigirCoordenacaoOuProfissionalResponsavel(Atendimento atendimento) {
+        SessionContext.SessionInfo sessao = exigirSessao();
+        boolean admin = "ADMIN".equals(sessao.perfil());
+        boolean responsavel = "PROFISSIONAL".equals(sessao.perfil())
+                && sessao.userId().equals(atendimento.getProfissionalId());
+        if (!admin && !responsavel) {
+            throw erro(HttpStatus.FORBIDDEN, "Somente a coordenação ou o profissional responsável pode avaliar a falta.");
+        }
+    }
+
+    private static String formatarData(LocalDateTime data) {
+        return data == null ? "data não informada"
+                : data.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm"));
+    }
+
 
     /** Remoção física é uma operação administrativa excepcional; o fluxo normal é cancelar. */
     @Transactional
@@ -320,7 +421,10 @@ public class AtendimentoService {
         if (atrasados.isEmpty()) {
             return;
         }
-        atrasados.forEach(atendimento -> atendimento.setStatus(FALTA));
+        atrasados.forEach(atendimento -> {
+            atendimento.setStatus(FALTA);
+            atendimento.setFaltaJustificada(false);
+        });
         repository.saveAll(atrasados);
         auditoriaService.registrarTodos(atrasados, "FALTA_AUTOMATICA");
         log.info("[RF32] {} atendimento(s) marcados como FALTA automaticamente.", atrasados.size());
@@ -338,8 +442,8 @@ public class AtendimentoService {
             fimSemestre = LocalDate.of(hoje.getYear(), 12, 31);
         }
 
-        long faltas = repository.countByAlunoIdAndStatusAndDataHoraInicioBetween(
-                alunoId, FALTA, inicioSemestre.atStartOfDay(), fimSemestre.atTime(LocalTime.MAX));
+        long faltas = repository.contarFaltasNaoJustificadas(
+                alunoId, inicioSemestre.atStartOfDay(), fimSemestre.atTime(LocalTime.MAX));
         if (faltas >= 3) {
             log.info("[RGN05] Bloqueio de agendamento para aluno {}: {} faltas no semestre", alunoId, faltas);
             throw erro(HttpStatus.FORBIDDEN, MENSAGEM_BLOQUEIO_FALTAS);

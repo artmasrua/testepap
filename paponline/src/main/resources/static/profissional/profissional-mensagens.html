@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PAP Online | Mensagens</title>
     <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/portais.css">
     <link rel="stylesheet" href="/css/paletas.css">
@@ -168,7 +169,7 @@
         }
         .chat-empty-wrap .chat-empty-icon{
             width:56px; height:56px; border-radius:50%;
-            background:var(--info-bg, #e8f0ff); color:var(--blue, #2059dc); display:grid; place-items:center;
+            background:var(--info-bg, #e8f0ff); color:var(--info, #2059dc); display:grid; place-items:center;
             font-size:24px; margin-bottom:14px;
         }
         .chat-empty-wrap b{ font-size:14px; color:var(--text, #34415a); margin-bottom:6px; display:block; }
@@ -216,11 +217,11 @@
             align-items:center;
             gap:4px;
         }
-        .modal-tipo-btn:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--blue, #2059dc); }
+        .modal-tipo-btn:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--info, #2059dc); }
         .modal-tipo-btn.selecionado{
             border-color:var(--blue, #2059dc);
-            background:#f0f5ff;
-            color:var(--blue, #2059dc);
+            background:var(--info-bg, #f0f5ff);
+            color:var(--info, #2059dc);
             box-shadow:0 0 0 3px rgba(32,89,220,.10);
         }
         .modal-tipo-btn small{
@@ -877,6 +878,12 @@
                 carregarConversas(),
                 carregarNotificacoes()
             ]);
+
+            // Aberto a partir de uma notificação de mensagem: já abre a conversa.
+
+            const conversaDaUrl = Number(new URLSearchParams(location.search).get('conversa'));
+
+            if (conversaDaUrl && state.conversas.some(c => c.id === conversaDaUrl)) selecionarConversa(conversaDaUrl);
         });
     })();
 </script>

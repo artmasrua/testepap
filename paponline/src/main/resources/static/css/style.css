@@ -74,7 +74,7 @@ body.auth-bg { background-color: var(--surface-alt, #f4f7fc); }
 .appearance-controls button:focus-visible, .appearance-controls select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 a {
-    color: var(--blue, #0756ed);
+    color: var(--info, #0756ed);
     text-decoration: none;
     font-weight: 600
 }
@@ -294,7 +294,7 @@ input:focus, select:focus, textarea:focus {
 
 .strength {
     height: 5px;
-    background: #edf0f5;
+    background: var(--surface-alt, #edf0f5);
     border-radius: 8px;
     margin-top: 9px;
     overflow: hidden
@@ -375,7 +375,7 @@ input:focus, select:focus, textarea:focus {
 .steps i {
     width: 44px;
     height: 2px;
-    background: #dfe6f1
+    background: var(--surface-alt, #dfe6f1)
 }
 
 .steps i.done-line {
@@ -457,7 +457,7 @@ input:focus, select:focus, textarea:focus {
     position: fixed;
     inset: 0 auto 0 0;
     padding: 28px 18px;
-    border-right: 1px solid #e7ecf4;
+    border-right: 1px solid var(--line, #e7ecf4);
     display: flex;
     flex-direction: column
 }
@@ -506,7 +506,7 @@ input:focus, select:focus, textarea:focus {
 
 .nav-link.current, .nav-link:hover {
     background: var(--info-bg, #edf3ff);
-    color: var(--blue, #2059dc)
+    color: var(--info, #2059dc)
 }
 
 .side-bottom {
@@ -536,8 +536,8 @@ input:focus, select:focus, textarea:focus {
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: #e4edff;
-    color: var(--blue, #2059dc);
+    background: var(--info-bg, #e4edff);
+    color: var(--info, #2059dc);
     font-weight: 700;
     font-size: 11px;
     flex: none
@@ -677,7 +677,7 @@ input:focus, select:focus, textarea:focus {
 .time {
     font-size: 13px;
     font-weight: 700;
-    color: var(--blue, #2059dc)
+    color: var(--info, #2059dc)
 }
 
 .appointment b, .request b {
@@ -697,7 +697,7 @@ input:focus, select:focus, textarea:focus {
     font-size: 10px;
     font-weight: 700;
     color: #25855f;
-    background: #e9f7f0;
+    background: var(--success-bg, #e9f7f0);
     padding: 7px 10px;
     border-radius: 20px;
     white-space: nowrap
@@ -705,7 +705,7 @@ input:focus, select:focus, textarea:focus {
 
 .status.pending {
     color: #a87516;
-    background: #fff5df
+    background: var(--warning-bg, #fff5df)
 }
 
 .week {
@@ -720,7 +720,7 @@ input:focus, select:focus, textarea:focus {
     gap: 8px;
     text-align: center;
     padding: 12px;
-    border: 1px solid #e9edf4;
+    border: 1px solid var(--line, #e9edf4);
     border-radius: 9px;
     color: var(--muted, #64738d)
 }
@@ -736,7 +736,7 @@ input:focus, select:focus, textarea:focus {
 .week .selected {
     background: var(--info-bg, #edf3ff);
     border-color: #b8cdfd;
-    color: var(--blue, #2059dc)
+    color: var(--info, #2059dc)
 }
 
 .small-btn, .outline-btn {
@@ -1093,11 +1093,11 @@ input:focus, select:focus, textarea:focus {
 
 .bell, .icon-button {
     position: relative;
-    border: 1px solid #e1e7f0;
+    border: 1px solid var(--line, #e1e7f0);
     background: var(--surface, #fff);
     border-radius: 10px;
     padding: 10px 13px;
-    color: #243858;
+    color: var(--text-strong, #243858);
     cursor: pointer;
     font-size: 15px
 }
@@ -1130,7 +1130,7 @@ input:focus, select:focus, textarea:focus {
     align-items: flex-start;
     gap: 9px;
     background: var(--surface, white);
-    border: 1px solid #e1e7f1;
+    border: 1px solid var(--line, #e1e7f1);
     border-radius: 16px;
     padding: 24px;
     color: var(--text-strong, #102249);
@@ -1191,7 +1191,7 @@ input:focus, select:focus, textarea:focus {
 
 .next-date {
     text-align: center;
-    border-right: 1px solid #e9edf4;
+    border-right: 1px solid var(--line, #e9edf4);
     padding-right: 24px
 }
 
@@ -1202,7 +1202,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .next-date small {
-    color: var(--blue, #2059dc);
+    color: var(--info, #2059dc);
     font-weight: 700
 }
 
@@ -1212,7 +1212,7 @@ input:focus, select:focus, textarea:focus {
 
 .next-appt strong {
     font-size: 11px;
-    color: var(--blue, #2059dc)
+    color: var(--info, #2059dc)
 }
 
 .next-appt h3 {
@@ -1262,8 +1262,8 @@ input:focus, select:focus, textarea:focus {
 }
 
 .notice-card.warm {
-    background: #fffaf3;
-    border-color: #ffe0b6
+    background: var(--warning-bg, #fffaf3);
+    border-color: var(--warning-border, #ffe0b6)
 }
 
 .notice-card > div {
@@ -1283,7 +1283,7 @@ input:focus, select:focus, textarea:focus {
     display: inline-block;
     border-radius: 20px;
     padding: 6px 10px;
-    background: #f0f3f8;
+    background: var(--surface-alt, #f0f3f8);
     color: #69788e;
     font-size: 11px;
     font-weight: 600;
@@ -1356,7 +1356,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .day i {
-    color: var(--blue, #2059dc);
+    color: var(--info, #2059dc);
     font-style: normal
 }
 
@@ -1404,13 +1404,13 @@ input:focus, select:focus, textarea:focus {
 
 .appt-time {
     text-align: center;
-    border-right: 1px solid #e6ebf3;
+    border-right: 1px solid var(--line, #e6ebf3);
     padding-right: 20px
 }
 
 .appt-time b {
     font-size: 18px;
-    color: var(--blue2, #1749a9);
+    color: var(--info, #1749a9);
     display: block
 }
 
@@ -1453,14 +1453,14 @@ input:focus, select:focus, textarea:focus {
 .chat-list > input {
     margin: 0 22px 18px;
     width: calc(100% - 44px);
-    border: 1px solid #e1e7f1;
+    border: 1px solid var(--line, #e1e7f1);
     background: var(--surface-alt, #f6f8fc);
     border-radius: 9px;
     padding: 13px
 }
 
 .contacts {
-    border-top: 1px solid #e6ebf3;
+    border-top: 1px solid var(--line, #e6ebf3);
     padding: 10px
 }
 
@@ -1527,7 +1527,7 @@ input:focus, select:focus, textarea:focus {
     display: flex;
     align-items: center;
     gap: 13px;
-    border-bottom: 1px solid #e6ebf3
+    border-bottom: 1px solid var(--line, #e6ebf3)
 }
 
 .chat-top > div {
@@ -1544,7 +1544,7 @@ input:focus, select:focus, textarea:focus {
     flex: 1;
     overflow: auto;
     padding: 25px;
-    background: #f7f9fd;
+    background: var(--surface-alt, #f7f9fd);
     display: flex;
     flex-direction: column;
     gap: 16px
@@ -1612,7 +1612,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .filter span {
-    background: #dce5f7;
+    background: var(--info-bg, #dce5f7);
     border-radius: 20px;
     padding: 2px 6px;
     color: #536580
@@ -1748,7 +1748,7 @@ input:focus, select:focus, textarea:focus {
 
 .deactivate {
     background: var(--surface, white);
-    border: 1px solid #ffcdc8;
+    border: 1px solid var(--danger-border, #ffcdc8);
     border-radius: 15px;
     padding: 22px 26px;
     display: flex;
@@ -1964,7 +1964,7 @@ input:focus, select:focus, textarea:focus {
 
 .access-role-options label > input:checked + span {
     border-color: var(--blue, #2059dc);
-    background: #eef4ff;
+    background: var(--info-bg, #eef4ff);
     box-shadow: 0 0 0 2px #2059dc18
 }
 
@@ -2308,7 +2308,7 @@ input:focus, select:focus, textarea:focus {
     display: flex;
     align-items: center;
     gap: 11px;
-    border-top: 1px solid #edf1f6;
+    border-top: 1px solid var(--line, #edf1f6);
     padding: 12px 2px;
     color: var(--text-strong, #102249)
 }
@@ -2635,7 +2635,7 @@ input:focus, select:focus, textarea:focus {
 .pap-lgpd-acoes, .pap-lgpd-form-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
 .pap-lgpd-form-acoes { justify-content: flex-end; margin-top: 8px; }
 .pap-lgpd-btn { height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: 600 12px Inter, Arial, sans-serif; cursor: pointer; }
-.pap-lgpd-btn:hover { border-color: var(--blue); color: var(--blue); }
+.pap-lgpd-btn:hover { border-color: var(--blue); color: var(--info); }
 .pap-lgpd-btn.primario { background: var(--blue); border-color: var(--blue); color: #fff; }
 .pap-lgpd-btn:disabled { opacity: .6; cursor: not-allowed; }
 .pap-lgpd-form { margin-top: 14px; display: grid; gap: 6px; }
@@ -2662,7 +2662,7 @@ input:focus, select:focus, textarea:focus {
 .pap-vinculos-box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; font-size: 12px; }
 .pap-vinculos-box small { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; }
 .pap-vinculos-box b { font-size: 13px; }
-.pap-vinculos-acoes button, .pap-vinculos-upload span { height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--blue); background: var(--surface); color: var(--blue); font: 600 12px Inter, Arial, sans-serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.pap-vinculos-acoes button, .pap-vinculos-upload span { height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--blue); background: var(--surface); color: var(--info); font: 600 12px Inter, Arial, sans-serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .pap-vinculos-upload span { background: var(--blue); color: #fff; }
 .pap-vinculos-teste { display: flex; gap: 6px; }
 .pap-vinculos-teste input:not([type=checkbox]):not([type=radio]) { margin: 0; flex: 1; min-width: 0; height: 34px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: var(--field); color: var(--text); }
@@ -2679,3 +2679,70 @@ td .pap-vinculo-status { display: block; width: max-content; margin-top: 4px; }
 .pap-alerta-atraso-ico { color: var(--danger); font-size: 18px; line-height: 1.2; }
 .pap-alerta-atraso b { color: var(--danger); font-size: 13px; }
 .pap-alerta-atraso p { margin: 4px 0 0; font-size: 12px; line-height: 1.5; }
+
+/* Diálogos do sistema (js/dialogos.js) — substituem alert/confirm/prompt */
+.pap-dlg-overlay { position: fixed; inset: 0; z-index: 200000; display: grid; place-items: center; padding: 18px; background: rgba(10, 26, 63, .55); backdrop-filter: blur(2px); animation: papDlgFade .15s ease; }
+@keyframes papDlgFade { from { opacity: 0; } to { opacity: 1; } }
+.pap-dlg { width: min(460px, 100%); background: var(--surface); color: var(--text); border: 1px solid var(--line); border-top: 4px solid var(--info); border-radius: 14px; padding: 20px 22px; box-shadow: 0 24px 60px rgba(10, 26, 63, .3); font-family: Inter, Arial, sans-serif; }
+.pap-dlg.pap-dlg-erro { border-top-color: var(--danger); }
+.pap-dlg.pap-dlg-sucesso { border-top-color: var(--success); }
+.pap-dlg.pap-dlg-aviso { border-top-color: var(--warning); }
+.pap-dlg-titulo { margin: 0 0 8px; font-size: 16px; color: var(--text-strong, var(--text)); }
+.pap-dlg-texto { margin: 0 0 8px; font-size: 13px; line-height: 1.55; color: var(--text); }
+.pap-dlg-campo { width: 100%; box-sizing: border-box; margin: 6px 0 0; min-height: 40px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: var(--field); color: var(--text); font: 500 13px/1.5 Inter, Arial, sans-serif; }
+textarea.pap-dlg-campo { min-height: 96px; resize: vertical; }
+.pap-dlg-campo:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.pap-dlg-msgerro { margin: 8px 0 0; font-size: 12px; color: var(--danger); }
+.pap-dlg-acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.pap-dlg-btn { min-height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--blue); font: 700 12.5px Inter, Arial, sans-serif; cursor: pointer; }
+.pap-dlg-btn.primario { background: var(--blue); color: #fff; }
+.pap-dlg-btn.perigo { background: var(--danger-solid); border-color: var(--danger-solid); color: #fff; }
+.pap-dlg-btn.sec { background: var(--surface); color: var(--text); border-color: var(--line); }
+.pap-dlg-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 480px) { .pap-dlg-acoes { flex-direction: column-reverse; } .pap-dlg-btn { width: 100%; } }
+
+/* Sino de notificações com o mesmo visual em todos os perfis */
+.bell { width: 44px; height: 44px; padding: 0 !important; display: inline-grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 0; }
+.bell i { position: absolute; right: -5px; top: -6px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; display: grid; place-items: center; background: var(--danger-solid); color: #fff; border-radius: 999px; font-size: 10px; font-style: normal; font-weight: 700; line-height: 1; }
+.bell svg { width: 18px; height: 18px; }
+
+/* Registro/justificativa de falta (RGN05) */
+.pap-falta-opcoes { border: 0; padding: 0; margin: 4px 0 12px; display: grid; gap: 8px; }
+.pap-falta-opcao { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; background: var(--surface); }
+.pap-falta-opcao:has(input:checked) { border-color: var(--blue); background: var(--info-bg); }
+.pap-falta-opcao input { margin-top: 3px; accent-color: var(--blue); }
+.pap-falta-opcao b { display: block; font-size: 12.5px; color: var(--text-strong, var(--text)); }
+.pap-falta-opcao small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.pap-falta-label { display: block; font-size: 12px; font-weight: 600; margin: 0 0 6px; color: var(--text); }
+.pap-falta-label span { font-weight: 500; color: var(--muted); }
+.pap-falta-motivo { width: 100%; box-sizing: border-box; min-height: 80px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: var(--field); color: var(--text); font: 500 12.5px/1.5 Inter, Arial, sans-serif; resize: vertical; }
+.pap-falta-erro { margin: 6px 0 0; font-size: 12px; color: var(--danger); }
+.pap-falta-nota { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--warning-bg); color: var(--text); font-size: 12px; line-height: 1.5; }
+.pap-falta-nota b { color: var(--warning); }
+
+/* Painel "Ver todos os comunicados" (js/avisos-painel.js) */
+.pap-av-overlay { position: fixed; inset: 0; z-index: 150000; background: rgba(10, 26, 63, .55); display: grid; place-items: center; padding: 18px; }
+.pap-av { width: min(720px, 100%); max-height: 88vh; display: flex; flex-direction: column; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 60px rgba(10, 26, 63, .3); overflow: hidden; font-family: Inter, Arial, sans-serif; }
+.pap-av-head { display: flex; justify-content: space-between; gap: 12px; padding: 18px 20px 12px; border-bottom: 1px solid var(--line); }
+.pap-av-head h2 { margin: 0; font-size: 17px; color: var(--text-strong, var(--text)); }
+.pap-av-head p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+.pap-av-fechar { border: 0; background: transparent; color: var(--muted); font-size: 24px; line-height: 1; cursor: pointer; border-radius: 8px; padding: 2px 8px; }
+.pap-av-fechar:hover { background: var(--surface-alt); }
+.pap-av-ferramentas { padding: 12px 20px; display: grid; gap: 10px; border-bottom: 1px solid var(--line); }
+.pap-av-busca { height: 38px; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; background: var(--field); color: var(--text); font: 500 13px Inter, Arial, sans-serif; }
+.pap-av-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.pap-av-chip { height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: 600 12px Inter, Arial, sans-serif; cursor: pointer; }
+.pap-av-chip.ativo { background: var(--blue); border-color: var(--blue); color: #fff; }
+.pap-av-lista { overflow-y: auto; padding: 12px 20px 18px; display: grid; gap: 8px; }
+.pap-av-item { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.pap-av-item.destaque { border-left: 4px solid var(--warning-solid); }
+.pap-av-item summary { cursor: pointer; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; list-style: none; }
+.pap-av-item summary::-webkit-details-marker { display: none; }
+.pap-av-cat { grid-column: 1 / -1; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.pap-av-item summary b { font-size: 13.5px; color: var(--text-strong, var(--text)); }
+.pap-av-item summary time { font-size: 11px; color: var(--muted); align-self: center; }
+.pap-av-texto { padding: 0 14px 14px; font-size: 13px; line-height: 1.6; color: var(--text); }
+.pap-av-vazio { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 0; }
+.pap-av-ver-todos { border: 1px solid var(--line); background: var(--surface); color: var(--info); font: 700 12px Inter, Arial, sans-serif; border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+.pap-av-ver-todos:hover { border-color: var(--blue); }
+.pap-av-clicavel { cursor: pointer; }

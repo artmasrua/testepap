@@ -320,14 +320,13 @@ A tabela resume o que o código entrega hoje, com base no arquivo CONTRATO-BACKE
 | --- | --- | --- | --- |
 | Requisitos funcionais (34) | RF04, RF10, RF13, RF14, RF15, RF17, RF19, RF25, RF28, RF29, RF31, RF33 | RF01, RF02, RF03, RF05, RF06, RF07, RF08, RF09, RF11, RF12, RF16, RF18, RF20, RF21, RF22, RF23, RF24, RF26, RF27, RF30, RF32, RF34 | — |
 | Requisitos não funcionais (11) | RNF03, RNF11 | RNF02, RNF04, RNF07, RNF09, RNF10 | RNF01, RNF05, RNF06, RNF08 |
-| Regras de negócio (18) | RGN01, RGN03, RGN04, RGN06, RGN07, RGN08, RGN09, RGN10, RGN11, RGN12, RGN13, RGN14, RGN15, RGN16, RGN17, RGN18 | RGN02, RGN05 | — |
+| Regras de negócio (18) | RGN01, RGN03, RGN04, RGN05, RGN06, RGN07, RGN08, RGN09, RGN10, RGN11, RGN12, RGN13, RGN14, RGN15, RGN16, RGN17, RGN18 | RGN02 | — |
 
 Principais lacunas:
 
 | Item | Lacuna |
 | --- | --- |
 | RGN02 | A verificação de vínculo está pronta (API institucional configurável ou base de matrículas importada pela coordenação), mas a Unifor ainda não forneceu API nem a base oficial. Sem fonte configurada, o cadastro só confere o formato da matrícula e fica marcado como "não verificado". |
-| RGN05 | Não diferencia faltas justificadas. |
 | RF24, RF26 | A área da solicitação é opcional, e falta o fluxo de atribuição pela coordenação. |
 | RNF01, RNF05, RNF06, RNF08 | Não há medições de desempenho, usabilidade e compatibilidade, nem disponibilidade e backup comprovados. |
 | RNF07 | As paletas para daltonismo e o modo noturno usam tokens de cor consistentes em todas as telas, mas a conformidade WCAG 2.1 AA não foi auditada formalmente. |

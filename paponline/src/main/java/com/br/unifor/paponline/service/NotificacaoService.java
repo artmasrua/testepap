@@ -72,6 +72,38 @@ public class NotificacaoService {
         return repository.save(n);
     }
 
+    /**
+     * Notificação de mensagem recebida. Agrupa por conversa: enquanto houver uma notificação
+     * não lida da mesma conversa, ela é atualizada em vez de criar uma nova a cada mensagem.
+     */
+    @Transactional
+    public void notificarMensagem(Long destinatarioId, String remetente, Long conversaId) {
+        if (destinatarioId == null) return;
+        LocalDateTime agora = LocalDateTime.now(FUSO_PAP);
+        var pendentes = repository.findByUsuarioIdAndTipoAndReferenciaIdAndLidaFalse(destinatarioId, "MENSAGEM", conversaId);
+        if (!pendentes.isEmpty()) {
+            Notificacao n = pendentes.get(0);
+            n.setTitulo("Novas mensagens de " + remetente);
+            n.setMensagem("Você tem mensagens não lidas de " + remetente + ". Toque para abrir a conversa.");
+            n.setCriadaEm(agora);
+            repository.save(n);
+            return;
+        }
+        criar(destinatarioId, "Nova mensagem de " + remetente,
+                remetente + " enviou uma mensagem para você.", "MENSAGEM", conversaId);
+    }
+
+    @Transactional
+    public void marcarMensagensDaConversaComoLidas(Long usuarioId, Long conversaId) {
+        if (usuarioId == null || conversaId == null) return;
+        LocalDateTime agora = LocalDateTime.now(FUSO_PAP);
+        for (Notificacao n : repository.findByUsuarioIdAndTipoAndReferenciaIdAndLidaFalse(usuarioId, "MENSAGEM", conversaId)) {
+            n.setLida(true);
+            n.setLidaEm(agora);
+            repository.save(n);
+        }
+    }
+
     public List<Notificacao> listarPorUsuario(Long usuarioId) {
         validarAcessoUsuario(usuarioId);
         return repository.findByUsuarioIdOrderByCriadaEmDesc(usuarioId);

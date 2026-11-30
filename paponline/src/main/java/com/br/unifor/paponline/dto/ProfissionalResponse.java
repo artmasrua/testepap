@@ -9,6 +9,7 @@ public record ProfissionalResponse(
         String telefone,
         String fotoUrl,
         Boolean ativo,
+        Boolean suspenso,
         String crp,
         String cargo,
         Long areaId
@@ -16,7 +17,7 @@ public record ProfissionalResponse(
     public static ProfissionalResponse from(Profissional profissional) {
         return new ProfissionalResponse(profissional.getId(), profissional.getNome(),
                 profissional.getEmail(), profissional.getTelefone(), profissional.getFotoUrl(),
-                profissional.getAtivo(), profissional.getCrp(), profissional.getCargo(),
+                profissional.getAtivo(), Boolean.TRUE.equals(profissional.getSuspenso()), profissional.getCrp(), profissional.getCargo(),
                 profissional.getAreaId());
     }
 }

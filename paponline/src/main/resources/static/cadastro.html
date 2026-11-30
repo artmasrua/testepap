@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PAP Online | Cadastro</title>
     <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/paletas.css">
     <style>
@@ -25,7 +26,7 @@
             transition: border-color .15s, background .15s;
             box-sizing: border-box;
         }
-        .curso-selector:hover { border-color: var(--accent-soft, #7ba1f5); background: #f0f5ff; }
+        .curso-selector:hover { border-color: var(--accent-soft, #7ba1f5); background: var(--info-bg, #f0f5ff); }
         .curso-selector:focus-visible {
             outline: none;
             border-color: var(--accent-soft, #7da3f7);
@@ -87,11 +88,11 @@
             gap: 8px; margin-bottom: 2px; box-sizing: border-box;
             transition: background .12s, border-color .12s, color .12s;
         }
-        .curso-item:hover { background: #f0f5ff; color: var(--blue2, #1749a9); }
+        .curso-item:hover { background: var(--info-bg, #f0f5ff); color: var(--info, #1749a9); }
         .curso-item.selecionado {
-            background: var(--info-bg, #e8f0ff); border-color: var(--blue, #2059dc); color: var(--blue2, #1749a9); font-weight: 700;
+            background: var(--info-bg, #e8f0ff); border-color: var(--blue, #2059dc); color: var(--info, #1749a9); font-weight: 700;
         }
-        .curso-item .check { color: var(--blue, #2059dc); font-weight: 800; opacity: 0; flex-shrink: 0; }
+        .curso-item .check { color: var(--info, #2059dc); font-weight: 800; opacity: 0; flex-shrink: 0; }
         .curso-item.selecionado .check { opacity: 1; }
         .curso-modal-vazio {
             padding: 30px 20px; text-align: center; color: var(--muted, #94a0b3); font-size: 13px;
@@ -143,7 +144,7 @@
             color:var(--muted, #64738d); font-size:12px;
         }
         .termo-link {
-            border:0; background:none; padding:0; color:var(--blue, #2059dc);
+            border:0; background:none; padding:0; color:var(--info, #2059dc);
             text-decoration:underline; cursor:pointer; font:inherit;
         }
         .consent input:disabled + span { opacity:.65; }

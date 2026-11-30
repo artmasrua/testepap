@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PAP Online | Minha agenda</title>
     <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/portais.css">
     <link rel="stylesheet" href="/css/paletas.css">
@@ -97,7 +98,7 @@
             font-size: 14px;
             transition: border-color .15s;
         }
-        .agenda-nav-btn:hover { border-color: var(--accent-soft, #7ba1f5); color: var(--blue, #2059dc); }
+        .agenda-nav-btn:hover { border-color: var(--accent-soft, #7ba1f5); color: var(--info, #2059dc); }
 
         .agenda-mes {
             font-size: 14px;
@@ -145,7 +146,7 @@
             font-size: 17px;
             flex-shrink: 0;
         }
-        .agenda-stat-ico.blue { background: var(--info-bg, #e8f0ff); color: var(--blue, #2059dc); }
+        .agenda-stat-ico.blue { background: var(--info-bg, #e8f0ff); color: var(--info, #2059dc); }
         .agenda-stat-ico.green { background: var(--success-bg, #e5f6ef); color: var(--success, #0b8b61); }
         .agenda-stat-ico.orange { background: var(--warning-bg, #fff1df); color: var(--warning, #c35b0b); }
         .agenda-stat small { display: block; font-size: 10px; color: var(--muted, #7e8ba2); margin-bottom: 3px; }
@@ -171,7 +172,7 @@
             border-right: 1px solid var(--line, #e4eaf2);
             padding-right: 16px;
         }
-        .agenda-atendimento-hora b { display: block; font-size: 16px; color: var(--blue2, #1749a9); line-height: 1.1; }
+        .agenda-atendimento-hora b { display: block; font-size: 16px; color: var(--info, #1749a9); line-height: 1.1; }
         .agenda-atendimento-hora small { display: block; font-size: 10px; color: var(--muted, #7e8ba2); margin-top: 3px; }
 
         .agenda-atendimento-info { flex: 1; min-width: 0; }
@@ -204,10 +205,10 @@
         .pap-acao:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(32, 89, 220, .20); }
         .pap-acao--finalizar { background: var(--blue, #2059dc); color: #fff; border-color: var(--blue, #2059dc); }
         .pap-acao--finalizar:hover { background: var(--blue2, #1a4dc4); border-color: var(--blue2, #1a4dc4); }
-        .pap-acao--falta { background: #fff8e6; color: var(--warning, #8a5a00); border-color: #f5d67a; }
-        .pap-acao--falta:hover { background: #fff0cc; border-color: #e5c160; }
+        .pap-acao--falta { background: var(--warning-bg, #fff8e6); color: var(--warning, #8a5a00); border-color: var(--warning-border, #f5d67a); }
+        .pap-acao--falta:hover { background: var(--warning-bg, #fff0cc); border-color: #e5c160; }
         .pap-acao--cancelar { background: var(--surface, #fff); color: var(--danger, #b42318); border-color: var(--danger-border, #f7c9c4); }
-        .pap-acao--cancelar:hover { background: var(--danger-bg, #fdecea); border-color: #eab1a9; }
+        .pap-acao--cancelar:hover { background: var(--danger-bg, #fdecea); border-color: var(--danger-border, #eab1a9); }
 
         .pap-status-pill {
             display: inline-flex;
@@ -218,7 +219,7 @@
             font-weight: 700;
             white-space: nowrap;
         }
-        .pap-status-pill.info { background: var(--info-bg, #eaf1ff); color: var(--blue, #2059dc); }
+        .pap-status-pill.info { background: var(--info-bg, #eaf1ff); color: var(--info, #2059dc); }
         .pap-status-pill.success { background: var(--success-bg, #e5f6ef); color: var(--success, #0b8b61); }
         .pap-status-pill.danger { background: var(--danger-bg, #ffeae8); color: var(--danger, #d42f26); }
         .pap-status-pill.warning { background: var(--warning-bg, #fff1df); color: var(--warning, #c35b0b); }
@@ -260,7 +261,7 @@
         .horario-card:last-child { margin-bottom: 0; }
 
         .horario-card-info { flex: 1; min-width: 0; }
-        .horario-hora { font-size: 13px; font-weight: 700; color: var(--blue2, #1749a9); }
+        .horario-hora { font-size: 13px; font-weight: 700; color: var(--info, #1749a9); }
         .horario-motivo { font-size: 11px; color: var(--muted, #7e8ba2); margin-top: 3px; line-height: 1.4; }
 
         .horario-badge {
@@ -272,7 +273,7 @@
         }
         .horario-badge.disponivel { background: var(--success-bg, #e5f6ef); color: var(--success, #0b6b4a); }
         .horario-badge.bloqueado { background: var(--warning-bg, #fff1df); color: var(--warning, #8a5a00); }
-        .horario-badge.reservado { background: var(--info-bg, #eaf1ff); color: var(--blue, #2059dc); }
+        .horario-badge.reservado { background: var(--info-bg, #eaf1ff); color: var(--info, #2059dc); }
 
         .horario-acoes { display: flex; gap: 6px; flex-wrap: wrap; }
 
@@ -286,9 +287,9 @@
             cursor: pointer;
             transition: all .15s;
         }
-        .horario-btn:hover { border-color: var(--accent-soft, #7ba1f5); color: var(--blue, #2059dc); }
+        .horario-btn:hover { border-color: var(--accent-soft, #7ba1f5); color: var(--info, #2059dc); }
         .horario-btn.danger:hover { border-color: var(--danger-border, #f7c9c4); color: var(--danger, #d42f26); }
-        .horario-btn.warning:hover { border-color: #f5d67a; color: var(--warning, #8a5a00); }
+        .horario-btn.warning:hover { border-color: var(--warning-border, #f5d67a); color: var(--warning, #8a5a00); }
 
         .horario-form {
             display: grid;
@@ -402,7 +403,7 @@
             gap: 8px;
             padding: 14px 20px;
             border-top: 1px solid var(--line, #e4eaf2);
-            background: #fafbfd;
+            background: var(--surface-alt, #fafbfd);
         }
 
         .pap-modal-btn {
@@ -414,8 +415,8 @@
             cursor: pointer;
         }
         .pap-modal-btn[disabled] { opacity: .55; cursor: not-allowed; }
-        .pap-modal-btn--ghost { background: #eef1f6; color: var(--text-strong, #374151); }
-        .pap-modal-btn--ghost:hover:not([disabled]) { background: #e2e7f0; }
+        .pap-modal-btn--ghost { background: var(--surface-alt, #eef1f6); color: var(--text-strong, #374151); }
+        .pap-modal-btn--ghost:hover:not([disabled]) { background: var(--surface-alt, #e2e7f0); }
         .pap-modal-btn--primary { background: var(--blue, #2059dc); color: #fff; }
         .pap-modal-btn--primary:hover:not([disabled]) { background: var(--blue2, #1a4dc4); }
         .pap-modal-btn--danger { background: #c82333; color: #fff; }
@@ -425,7 +426,7 @@
 
         .pap-modal-info {
             background: var(--surface-alt, #f7faff);
-            border: 1px solid #d6e3fb;
+            border: 1px solid var(--line, #d6e3fb);
             border-radius: 10px;
             padding: 12px 14px;
             margin-bottom: 12px;
@@ -438,7 +439,7 @@
             padding: 5px 0;
         }
         .pap-modal-info-row + .pap-modal-info-row {
-            border-top: 1px dashed #d6e3fb;
+            border-top: 1px dashed var(--line, #d6e3fb);
             margin-top: 5px;
             padding-top: 10px;
         }
@@ -446,14 +447,14 @@
         .pap-modal-info-value { color: var(--text-strong, #1f2937); font-weight: 600; text-align: right; }
 
         .pap-modal-warning {
-            background: #fff8e6;
-            border: 1px solid #f5d67a;
+            background: var(--warning-bg, #fff8e6);
+            border: 1px solid var(--warning-border, #f5d67a);
             border-radius: 10px;
             padding: 12px 14px;
             margin-bottom: 14px;
         }
         .pap-modal-warning b { display: block; color: var(--warning, #8a5a00); margin-bottom: 4px; font-size: 12px; }
-        .pap-modal-warning p { margin: 0; font-size: 12px; color: #6b4d00; line-height: 1.5; }
+        .pap-modal-warning p { margin: 0; font-size: 12px; color: var(--warning, #6b4d00); line-height: 1.5; }
 
         @media (max-width: 760px) {
             .agenda-semana { grid-template-columns:repeat(7, 64px); }
@@ -793,7 +794,8 @@
                         fecharModal();
                         await carregarAtendimentos();
                         const atendimentoFinalizado = (state.atendimentos || []).find(x => x.id === id);
-                        const irParaRegistro = window.confirm('Atendimento finalizado. Deseja registrar agora as informações clínicas no prontuário?');
+                        const irParaRegistro = await PAPDialogo.confirmar('Deseja registrar agora as informações clínicas no prontuário?',
+                            { titulo: 'Atendimento finalizado', confirmar: 'Registrar agora', cancelar: 'Depois' });
                         if (irParaRegistro) {
                             const aluno = atendimentoFinalizado ? `&aluno=${atendimentoFinalizado.alunoId}` : '';
                             window.location.href = `/profissional/profissional-prontuario.html?atendimento=${id}${aluno}`;
@@ -808,37 +810,109 @@
             });
         }
 
+        function corpoFalta(texto, atual) {
+            const justificada = atual && atual.faltaJustificada === true;
+            return `
+                <p class="pap-modal-text">${texto}</p>
+                <fieldset class="pap-falta-opcoes">
+                    <legend class="sr-only">Tipo de falta</legend>
+                    <label class="pap-falta-opcao">
+                        <input type="radio" name="papFaltaTipo" value="nao" ${justificada ? '' : 'checked'}>
+                        <span><b>Falta sem justificativa</b><small>Conta para o limite de 3 faltas no semestre.</small></span>
+                    </label>
+                    <label class="pap-falta-opcao">
+                        <input type="radio" name="papFaltaTipo" value="sim" ${justificada ? 'checked' : ''}>
+                        <span><b>Falta justificada</b><small>Ex.: atestado, imprevisto comunicado. Não conta para o limite.</small></span>
+                    </label>
+                </fieldset>
+                <label class="pap-falta-label" for="papFaltaMotivo">Justificativa <span id="papFaltaObrig">${justificada ? '(obrigatória)' : '(opcional)'}</span></label>
+                <textarea id="papFaltaMotivo" class="pap-falta-motivo" maxlength="500"
+                    placeholder="Descreva o motivo informado pelo estudante.">${escapeHtml((atual && atual.justificativaFalta) || '')}</textarea>
+                <p class="pap-falta-erro" id="papFaltaErro" hidden></p>`;
+        }
+
+        function lerFalta(overlay) {
+            const justificada = overlay.querySelector('input[name="papFaltaTipo"]:checked').value === 'sim';
+            const justificativa = overlay.querySelector('#papFaltaMotivo').value.trim();
+            if (justificada && !justificativa) {
+                const erro = overlay.querySelector('#papFaltaErro');
+                erro.textContent = 'Descreva a justificativa para marcar a falta como justificada.';
+                erro.hidden = false;
+                overlay.querySelector('#papFaltaMotivo').focus();
+                return null;
+            }
+            return {justificada, justificativa};
+        }
+
+        function ligarOpcoesFalta(overlay) {
+            overlay.querySelectorAll('input[name="papFaltaTipo"]').forEach(r => r.addEventListener('change', () => {
+                const sim = overlay.querySelector('input[name="papFaltaTipo"]:checked').value === 'sim';
+                overlay.querySelector('#papFaltaObrig').textContent = sim ? '(obrigatória)' : '(opcional)';
+                overlay.querySelector('#papFaltaErro').hidden = true;
+            }));
+        }
+
         async function acaoRegistrarFalta(id) {
-            abrirModal({
+            const overlay = abrirModal({
                 titulo: 'Registrar falta',
-                corpo: `
-                <p class="pap-modal-text">Confirma que o aluno faltou a este atendimento?</p>
-                <div class="pap-modal-warning">
-                    <b>Regra de faltas</b>
-                    <p>Três faltas no semestre suspendem novos agendamentos do aluno.</p>
-                </div>`,
+                corpo: corpoFalta('O estudante não compareceu a este atendimento?'),
                 labelCancelar: 'Cancelar',
-                labelConfirmar: 'Sim, registrar falta',
+                labelConfirmar: 'Registrar falta',
                 perigo: true,
-                onConfirmar: async (btn) => {
+                onConfirmar: async (btn, ov) => {
+                    const dados = lerFalta(ov);
+                    if (!dados) return;
                     btn.disabled = true;
                     btn.textContent = 'Registrando…';
                     try {
                         const r = await fetch(`/atendimentos/${id}/falta`, {
-                            method: 'PATCH', credentials: 'include'
+                            method: 'PATCH', credentials: 'include',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify(dados)
                         });
                         if (!r.ok) throw new Error(await extrairMensagem(r, 'Não foi possível registrar falta.'));
                         fecharModal();
-                        window.alert('Falta registrada com sucesso.');
+                        if (window.PAPUI && PAPUI.toast) PAPUI.toast(dados.justificada ? 'Falta justificada registrada.' : 'Falta registrada.', 'sucesso');
                         await carregarAtendimentos();
                     } catch (e) {
                         console.error('erro falta:', e);
-                        window.alert(e.message || 'Erro ao registrar falta.');
+                        PAPDialogo.alerta(e.message || 'Erro ao registrar falta.', {tipo: 'erro'});
                         btn.disabled = false;
-                        btn.textContent = 'Sim, registrar falta';
+                        btn.textContent = 'Registrar falta';
                     }
                 }
             });
+            ligarOpcoesFalta(overlay);
+        }
+
+        async function acaoAvaliarFalta(id) {
+            const atual = (state.atendimentos || []).find(x => String(x.id) === String(id));
+            const overlay = abrirModal({
+                titulo: 'Justificativa da falta',
+                corpo: corpoFalta('Atualize a classificação desta falta.', atual),
+                labelCancelar: 'Cancelar',
+                labelConfirmar: 'Salvar',
+                onConfirmar: async (btn, ov) => {
+                    const dados = lerFalta(ov);
+                    if (!dados) return;
+                    btn.disabled = true;
+                    try {
+                        const r = await fetch(`/atendimentos/${id}/falta/justificativa`, {
+                            method: 'PATCH', credentials: 'include',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify(dados)
+                        });
+                        if (!r.ok) throw new Error(await extrairMensagem(r, 'Não foi possível salvar.'));
+                        fecharModal();
+                        if (window.PAPUI && PAPUI.toast) PAPUI.toast('Falta atualizada. O estudante foi notificado.', 'sucesso');
+                        await carregarAtendimentos();
+                    } catch (e) {
+                        PAPDialogo.alerta(e.message, {tipo: 'erro'});
+                        btn.disabled = false;
+                    }
+                }
+            });
+            ligarOpcoesFalta(overlay);
         }
 
         async function acaoCancelar(id) {
@@ -906,6 +980,7 @@
             if (!id) return;
             if (acao === 'finalizar') acaoFinalizar(id);
             else if (acao === 'falta') acaoRegistrarFalta(id);
+            else if (acao === 'avaliar-falta') acaoAvaliarFalta(id);
             else if (acao === 'cancelar') acaoCancelar(id);
         });
 
@@ -1152,6 +1227,10 @@
                     botoes += `<button type="button" class="pap-acao pap-acao--cancelar"
                     data-prof-acao="cancelar" data-atendimento-id="${a.id}">Cancelar</button>`;
                 }
+                if (a.status === 'FALTA') {
+                    botoes += `<button type="button" class="pap-acao pap-acao--falta"
+                    data-prof-acao="avaliar-falta" data-atendimento-id="${a.id}">${a.faltaJustificada ? 'Editar justificativa' : 'Justificar falta'}</button>`;
+                }
                 if (a.status === 'REALIZADO') {
                     botoes += `<a class="pap-acao pap-acao--finalizar" style="text-decoration:none"
                     href="/profissional/profissional-prontuario.html?atendimento=${a.id}&aluno=${a.alunoId}">Registro clínico</a>`;
@@ -1168,8 +1247,9 @@
                             <strong>${escapeHtml(nomeAluno(a.alunoId))}</strong>
                             <small>${a.modalidade ? a.modalidade.toLowerCase() : 'presencial'}${a.local ? ' · ' + escapeHtml(a.local) : ''}</small>
                         </div>
-                        <span class="pap-status-pill ${info.classe}">${info.rotulo}</span>
+                        <span class="pap-status-pill ${info.classe}">${info.rotulo}${a.status === 'FALTA' && a.faltaJustificada ? ' · justificada' : ''}</span>
                     </div>
+                    ${a.status === 'FALTA' && a.justificativaFalta ? `<p class="pap-falta-nota"><b>${a.faltaJustificada ? 'Justificativa' : 'Observação'}:</b> ${escapeHtml(a.justificativaFalta)}</p>` : ''}
                     ${botoes ? `<div class="agenda-atendimento-acoes">${botoes}</div>` : ''}
                 </div>`;
             }).join('');
@@ -1313,7 +1393,7 @@
                     <select id="modalHorarioDuracao">${opcoesHtml}</select>
                 </label>
                 <div class="span-3" id="modalHorarioPreview"
-                     style="padding:10px 12px;background:var(--surface-alt, #f7faff);border:1px solid #d6e3fb;border-radius:8px;font-size:12px;color:var(--blue, #2059dc);font-weight:600">
+                     style="padding:10px 12px;background:var(--surface-alt, #f7faff);border:1px solid var(--line, #d6e3fb);border-radius:8px;font-size:12px;color:var(--info, #2059dc);font-weight:600">
                 </div>
             </div>`,
                 labelCancelar: 'Cancelar',

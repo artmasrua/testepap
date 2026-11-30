@@ -24,16 +24,16 @@
       .pap-atendimento-acao {
         display: inline-flex; align-items: center; justify-content: center;
         min-height: 42px; padding: 0 16px; box-sizing: border-box;
-        border: 1.5px solid #c7d9f5; border-radius: 9px;
-        background: var(--surface, #fff); color: var(--blue, #2059dc);
+        border: 1.5px solid var(--line, #c7d9f5); border-radius: 9px;
+        background: var(--surface, #fff); color: var(--info, #2059dc);
         font: 700 12px Inter, Arial, sans-serif;
         cursor: pointer; white-space: nowrap;
         transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
       }
-      .pap-atendimento-acao:hover { background: #f0f5ff; border-color: var(--accent-soft, #7ba1f5); }
+      .pap-atendimento-acao:hover { background: var(--info-bg, #f0f5ff); border-color: var(--accent-soft, #7ba1f5); }
       .pap-atendimento-acao:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(32,89,220,.20); }
       .pap-atendimento-acao--perigo { border-color: var(--danger-border, #f7c9c4); color: var(--danger, #b42318); }
-      .pap-atendimento-acao--perigo:hover { background: var(--danger-bg, #fdecea); border-color: #eab1a9; }
+      .pap-atendimento-acao--perigo:hover { background: var(--danger-bg, #fdecea); border-color: var(--danger-border, #eab1a9); }
       .pap-atendimento-acao--perigo:focus-visible { box-shadow: 0 0 0 3px rgba(180,35,24,.15); }
 
       /* Modal */
@@ -69,7 +69,7 @@
       .pap-modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
       .pap-modal-footer {
         display: flex; justify-content: flex-end; gap: 8px;
-        padding: 14px 20px; border-top: 1px solid var(--line, #e4eaf2); background: #fafbfd;
+        padding: 14px 20px; border-top: 1px solid var(--line, #e4eaf2); background: var(--surface-alt, #fafbfd);
       }
       .pap-modal-btn {
         min-height: 40px; padding: 0 18px; border-radius: 8px; border: 0;
@@ -77,8 +77,8 @@
         transition: opacity .15s, background .15s;
       }
       .pap-modal-btn[disabled] { opacity: .55; cursor: not-allowed; }
-      .pap-modal-btn--ghost { background: #eef1f6; color: var(--text-strong, #374151); }
-      .pap-modal-btn--ghost:hover:not([disabled]) { background: #e2e7f0; }
+      .pap-modal-btn--ghost { background: var(--surface-alt, #eef1f6); color: var(--text-strong, #374151); }
+      .pap-modal-btn--ghost:hover:not([disabled]) { background: var(--surface-alt, #e2e7f0); }
       .pap-modal-btn--primary { background: var(--blue, #2059dc); color: #fff; }
       .pap-modal-btn--primary:hover:not([disabled]) { background: var(--blue2, #1a4dc4); }
       .pap-modal-btn--danger { background: #c82333; color: #fff; }
@@ -86,7 +86,7 @@
 
       .pap-modal-text { font-size: 13px; color: var(--text-strong, #374151); line-height: 1.55; margin: 0 0 12px; }
       .pap-modal-info {
-        background: var(--surface-alt, #f7faff); border: 1px solid #d6e3fb; border-radius: 10px;
+        background: var(--surface-alt, #f7faff); border: 1px solid var(--line, #d6e3fb); border-radius: 10px;
         padding: 12px 14px; margin-bottom: 12px;
       }
       .pap-modal-info-row {
@@ -94,7 +94,7 @@
         font-size: 12px; padding: 5px 0;
       }
       .pap-modal-info-row + .pap-modal-info-row {
-        border-top: 1px dashed #d6e3fb; margin-top: 5px; padding-top: 10px;
+        border-top: 1px dashed var(--line, #d6e3fb); margin-top: 5px; padding-top: 10px;
       }
       .pap-modal-info-label { color: var(--muted, #6b7280); font-weight: 500; }
       .pap-modal-info-value { color: var(--text-strong, #1f2937); font-weight: 600; text-align: right; }
@@ -102,14 +102,14 @@
         padding: 10px 14px; border-radius: 8px; font-size: 12px;
         line-height: 1.5; margin-bottom: 12px;
       }
-      .pap-modal-previsao--alerta { background: #fff4e5; border: 1px solid #f5c97a; color: var(--warning, #8a5a00); }
-      .pap-modal-previsao--ok     { background: #e9f7f0; border: 1px solid #a8dcc3; color: #0b6b47; }
+      .pap-modal-previsao--alerta { background: var(--warning-bg, #fff4e5); border: 1px solid var(--warning-border, #f5c97a); color: var(--warning, #8a5a00); }
+      .pap-modal-previsao--ok     { background: var(--success-bg, #e9f7f0); border: 1px solid var(--success-border, #a8dcc3); color: var(--success, #0b6b47); }
       .pap-modal-warning {
-        background: #fff8e6; border: 1px solid #f5d67a; border-radius: 10px;
+        background: var(--warning-bg, #fff8e6); border: 1px solid var(--warning-border, #f5d67a); border-radius: 10px;
         padding: 12px 14px; margin-bottom: 14px;
       }
       .pap-modal-warning b { display: block; color: var(--warning, #8a5a00); margin-bottom: 4px; font-size: 12px; }
-      .pap-modal-warning p { margin: 0; font-size: 12px; color: #6b4d00; line-height: 1.5; }
+      .pap-modal-warning p { margin: 0; font-size: 12px; color: var(--warning, #6b4d00); line-height: 1.5; }
       .pap-modal-warning p + p { margin-top: 6px; }
 
       .pap-modal-loading { text-align: center; color: var(--muted, #6b7280); font-size: 12px; padding: 20px 0; }
@@ -141,7 +141,7 @@
         font: 600 12px Inter, Arial, sans-serif; cursor: pointer;
         transition: border-color .12s, background .12s, color .12s;
       }
-      .pap-modal-slot:hover { border-color: var(--accent-soft, #7ba1f5); background: var(--surface-alt, #f7faff); color: var(--blue, #2059dc); }
+      .pap-modal-slot:hover { border-color: var(--accent-soft, #7ba1f5); background: var(--surface-alt, #f7faff); color: var(--info, #2059dc); }
       .pap-modal-slot--selected,
       .pap-modal-slot--selected:hover { background: var(--blue, #2059dc); color: #fff; border-color: var(--blue, #2059dc); }
 
@@ -291,9 +291,10 @@
           const quando = atualizado.dataHoraInicio
               ? formatarDataHoraCompleta(atualizado.dataHoraInicio)
               : '';
-          window.alert(virouFalta
-              ? `Cancelamento registrado como FALTA.\n\nO atendimento era para ${quando}.`
-              : `Atendimento cancelado com sucesso.\n\nO atendimento era para ${quando}.`);
+          await PAPDialogo.alerta(virouFalta
+              ? `Cancelamento registrado como FALTA.\nO atendimento era para ${quando}.`
+              : `Atendimento cancelado com sucesso.\nO atendimento era para ${quando}.`,
+            { titulo: virouFalta ? 'Cancelado com falta' : 'Atendimento cancelado', tipo: virouFalta ? 'aviso' : 'sucesso' });
           window.location.reload();
         } catch (e) {
           window.alert(e.message || 'Erro ao cancelar.');
@@ -353,7 +354,8 @@
           if (!r.ok) throw new Error(await extrairMensagem(r, 'Não foi possível remarcar.'));
           const atualizado = await r.json();
           fecharModal();
-          window.alert(`Atendimento remarcado para ${formatarDataHoraCompleta(atualizado.dataHoraInicio)}.`);
+          await PAPDialogo.alerta(`Atendimento remarcado para ${formatarDataHoraCompleta(atualizado.dataHoraInicio)}.`,
+            { titulo: 'Remarcação confirmada', tipo: 'sucesso' });
           window.location.reload();
         } catch (e) {
           window.alert(e.message || 'Erro ao remarcar.');

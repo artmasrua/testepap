@@ -132,4 +132,24 @@ class AuthorizationInterceptorTest {
         assertAccess("/vinculos/status", "PROFISSIONAL", false, 403);
         assertAccess("/calendario", "ALUNO", true, 200);
     }
+
+    @Test
+    void coordenacaoGereFaltasMasNaoAlteraAtendimentos() throws Exception {
+        assertPatch("/atendimentos/7/falta/justificativa", "ADMIN", true);
+        assertPatch("/atendimentos/7/falta/anular", "ADMIN", true);
+        assertPatch("/atendimentos/7/finalizar", "ADMIN", false);
+        assertPatch("/atendimentos/7/falta", "ADMIN", false);
+        assertPatch("/atendimentos/7/falta", "PROFISSIONAL", true);
+    }
+
+    private void assertPatch(String path, String perfil, boolean permitido) throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("PATCH", path);
+        request.setServerPort(8080);
+        request.addHeader("Origin", "http://localhost:8080");
+        HttpSession session = request.getSession();
+        session.setAttribute("usuarioId", 1L);
+        session.setAttribute("perfil", perfil);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        assertEquals(permitido, interceptor.preHandle(request, response, new Object()), perfil + " em " + path);
+    }
 }

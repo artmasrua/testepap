@@ -25,6 +25,15 @@ public interface AtendimentoRepository extends JpaRepository<Atendimento, Long> 
 
     List<Atendimento> findByStatusAndDataHoraInicioBetween(String status, LocalDateTime inicio, LocalDateTime fim);
 
+    /** RGN05: somente faltas NÃO justificadas contam para o bloqueio de agendamento. */
+    @org.springframework.data.jpa.repository.Query("select count(a) from Atendimento a "
+            + "where a.alunoId = :alunoId and a.status = 'FALTA' and a.dataHoraInicio between :inicio and :fim "
+            + "and (a.faltaJustificada is null or a.faltaJustificada = false)")
+    long contarFaltasNaoJustificadas(
+            @org.springframework.data.repository.query.Param("alunoId") Long alunoId,
+            @org.springframework.data.repository.query.Param("inicio") LocalDateTime inicio,
+            @org.springframework.data.repository.query.Param("fim") LocalDateTime fim);
+
     long countByAlunoIdAndStatusAndDataHoraInicioBetween(
             Long alunoId,
             String status,

@@ -23,7 +23,7 @@
 
   function toast(msg, tipo) {
     if (window.PAPUI && window.PAPUI.toast) window.PAPUI.toast(msg, tipo);
-    else alert(msg);
+    else PAPDialogo.alerta(msg);
   }
   function escapeHtml(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -295,19 +295,20 @@
     }
 
     botao.addEventListener('click', async () => {
-      const confirmacao = prompt('Para confirmar a exclusão definitiva da sua conta, digite EXCLUIR:');
+      const confirmacao = await PAPDialogo.perguntar(
+        'Seus dados de identificação serão anonimizados e você perderá o acesso. Esta ação não pode ser desfeita.\n' +
+        'Para confirmar, digite EXCLUIR:',
+        { titulo: 'Excluir minha conta', confirmar: 'Excluir definitivamente', perigo: true, placeholder: 'EXCLUIR',
+          validar: v => v.toUpperCase() === 'EXCLUIR' ? null : 'Digite EXCLUIR para confirmar.' });
       if (confirmacao === null) return;
-      if (confirmacao.trim().toUpperCase() !== 'EXCLUIR') {
-        toast('Confirmação incorreta. Nada foi alterado.', 'aviso');
-        return;
-      }
       const rota = sessao.tipo === 'ALUNO' ? `/alunos/${sessao.id}` : `/profissionais/${sessao.id}`;
       botao.disabled = true;
       try {
         const r = await fetch(rota, { method: 'DELETE', credentials: 'include' });
         if (!r.ok) throw new Error(await erroDe(r, 'Não foi possível excluir a conta.'));
         try { sessionStorage.clear(); } catch (_) {}
-        alert('Sua conta foi excluída e seus dados de identificação foram anonimizados.');
+        await PAPDialogo.alerta('Sua conta foi excluída e seus dados de identificação foram anonimizados.',
+          { titulo: 'Conta excluída', tipo: 'sucesso' });
         window.location.href = '/index.html';
       } catch (e) {
         toast(e.message, 'erro');

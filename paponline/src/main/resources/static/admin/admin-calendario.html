@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PAP Online | Calendário acadêmico</title>
   <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/portais.css">
   <link rel="stylesheet" href="/css/paletas.css">
@@ -22,7 +23,7 @@
     .adm-form input:focus-visible,.adm-form select:focus-visible,.adm-form textarea:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
     .adm-linha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .adm-btn{height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;font:600 12px Inter,Arial,sans-serif;cursor:pointer}
-    .adm-btn.sec{background:var(--surface);color:var(--blue)}
+    .adm-btn.sec{background:var(--surface);color:var(--info)}
     .adm-btn.perigo{background:var(--surface);color:var(--danger);border-color:var(--danger)}
     .adm-btn:disabled{opacity:.6;cursor:not-allowed}
     .adm-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -37,7 +38,7 @@
     .adm-tag.EM_ANDAMENTO{background:var(--warning-bg);color:var(--warning)}
     .adm-tag.CONCLUIDA{background:var(--success-bg);color:var(--success)}
     .adm-tag.RECUSADA{background:var(--danger-bg);color:var(--danger)}
-    .adm-tag.vencida{background:var(--danger);color:#fff}
+    .adm-tag.vencida{background:var(--danger-solid);color:#fff}
     .adm-vazio{padding:30px 10px;text-align:center;color:var(--muted);font-size:12.5px}
     .adm-filtros{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
     .adm-filtros select{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--field);color:var(--text);font:600 12px Inter,Arial,sans-serif}
@@ -65,6 +66,9 @@
       </a>
       <a class="portal-nav-link" href="/admin/admin-alunos.html">
         <span class="portal-nav-icon">♧</span><span>Alunos</span>
+      </a>
+      <a class="portal-nav-link" href="/admin/admin-atendimentos.html">
+        <span class="portal-nav-icon" data-icon="history"></span><span>Atendimentos</span>
       </a>
       <a class="portal-nav-link" href="/admin/admin-mensagens.html">
         <span class="portal-nav-icon">✉</span><span>Mensagens</span>
@@ -289,7 +293,8 @@
 
   async function excluir(id) {
     const d = datas.find(x => x.id === id);
-    if (!d || !confirm(`Remover "${d.descricao}" do calendário? Os horários bloqueados por essa data serão liberados.`)) return;
+    if (!d || !(await PAPDialogo.confirmar(`Remover "${d.descricao}" do calendário? Os horários bloqueados por essa data serão liberados.`,
+        { titulo: 'Remover data', confirmar: 'Remover', perigo: true }))) return;
     const r = await fetch(`/calendario/${id}`, { method: 'DELETE', credentials: 'include' });
     if (!r.ok) { toast(await erroDe(r, 'Não foi possível remover.'), 'erro'); return; }
     toast('Data removida e horários liberados.', 'sucesso');

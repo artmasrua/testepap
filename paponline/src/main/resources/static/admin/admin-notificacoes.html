@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PAP Online | Notificações</title>
   <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/portais.css">
   <link rel="stylesheet" href="/css/paletas.css">
@@ -40,7 +41,7 @@
       font-size:17px;
       flex-shrink:0;
     }
-    .notif-stat-ico.blue{ background:var(--info-bg, #e8f0ff); color:var(--blue, #2059dc); }
+    .notif-stat-ico.blue{ background:var(--info-bg, #e8f0ff); color:var(--info, #2059dc); }
     .notif-stat-ico.green{ background:var(--success-bg, #e5f6ef); color:var(--success, #0b8b61); }
     .notif-stat-ico.orange{ background:var(--warning-bg, #fff1df); color:var(--warning, #c35b0b); }
     .notif-stat-ico.purple{ background:var(--purple-bg, #f0e8ff); color:var(--purple, #7732d9); }
@@ -186,7 +187,7 @@
       border:1px solid var(--line, #dfe6f1);
       color:var(--muted, #64738d);
     }
-    .notif-btn.outline:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--blue, #2059dc); }
+    .notif-btn.outline:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--info, #2059dc); }
     .notif-btn.primary{
       background:var(--blue, #2059dc);
       color:#fff;
@@ -237,7 +238,7 @@
       align-items:center;
       gap:6px;
     }
-    .notif-chip:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--blue, #2059dc); }
+    .notif-chip:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--info, #2059dc); }
     .notif-chip.ativo{
       background:var(--blue, #2059dc);
       color:#fff;
@@ -270,12 +271,12 @@
       transition:border-color .15s, background .15s;
     }
     .notif-card:hover{
-      border-color:#c7d9f5;
+      border-color:var(--line, #c7d9f5);
       background:var(--surface-alt, #fafbfe);
     }
     .notif-card.destaque{
       border-left:4px solid var(--warning, #c35b0b);
-      background:#fffaf3;
+      background:var(--warning-bg, #fffaf3);
     }
     .notif-card-topo{
       display:flex;
@@ -308,16 +309,16 @@
       letter-spacing:.3px;
       white-space:nowrap;
     }
-    .notif-pill.categoria{ background:var(--info-bg, #e8f0ff); color:var(--blue, #2059dc); }
-    .notif-pill.categoria.evento{ background:var(--info-bg, #e8f0ff); color:var(--blue, #2059dc); }
+    .notif-pill.categoria{ background:var(--info-bg, #e8f0ff); color:var(--info, #2059dc); }
+    .notif-pill.categoria.evento{ background:var(--info-bg, #e8f0ff); color:var(--info, #2059dc); }
     .notif-pill.categoria.campanha{ background:var(--purple-bg, #f0e8ff); color:var(--purple, #7732d9); }
     .notif-pill.categoria.aviso{ background:var(--success-bg, #e5f6ef); color:var(--success, #0b8b61); }
     .notif-pill.categoria.manutencao{ background:var(--warning-bg, #fff1df); color:var(--warning, #c35b0b); }
-    .notif-pill.categoria.reuniao{ background:#fce7f3; color:#be185d; }
-    .notif-pill.categoria.capacitacao{ background:#dbeafe; color:#1e40af; }
+    .notif-pill.categoria.reuniao{ background:var(--purple-bg, #fce7f3); color:#be185d; }
+    .notif-pill.categoria.capacitacao{ background:var(--info-bg, #dbeafe); color:#1e40af; }
     .notif-pill.status.publicado{ background:var(--success-bg, #e5f6ef); color:var(--success, #0b8b61); }
     .notif-pill.status.rascunho{ background:var(--surface-alt, #eef1f7); color:var(--muted, #64738d); }
-    .notif-pill.status.agendado{ background:var(--info-bg, #e8f0ff); color:var(--blue, #2059dc); }
+    .notif-pill.status.agendado{ background:var(--info-bg, #e8f0ff); color:var(--info, #2059dc); }
     .notif-pill.status.expirado{ background:var(--danger-bg, #ffeae8); color:var(--danger, #d42f26); }
     .notif-pill.publico{ background:var(--surface-alt, #f1f4f9); color:var(--text, #52617a); }
     .notif-pill.destaque{ background:var(--warning-bg, #fff1df); color:var(--warning, #c35b0b); }
@@ -361,7 +362,7 @@
       font-size:12px;
       transition:all .15s;
     }
-    .notif-acao:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--blue, #2059dc); }
+    .notif-acao:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--info, #2059dc); }
     .notif-acao.success:hover{ border-color:var(--success-border, #b8e4d3); color:var(--success, #0b8b61); }
     .notif-acao.danger:hover{ border-color:var(--danger-border, #f7c9c4); color:var(--danger, #d42f26); }
     .notif-acao:disabled{
@@ -430,7 +431,7 @@
       border:1px solid var(--line, #dfe6f1);
       color:var(--muted, #64738d);
     }
-    .modal-btn.cancel:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--blue, #2059dc); }
+    .modal-btn.cancel:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--info, #2059dc); }
     .modal-btn.danger{
       background:var(--danger-solid, #d42f26);
       color:#fff;
@@ -472,6 +473,9 @@
       </a>
       <a class="portal-nav-link" href="/admin/admin-alunos.html">
         <span class="portal-nav-icon">♧</span><span>Alunos</span>
+      </a>
+      <a class="portal-nav-link" href="/admin/admin-atendimentos.html">
+        <span class="portal-nav-icon" data-icon="history"></span><span>Atendimentos</span>
       </a>
       <a class="portal-nav-link" href="/admin/admin-mensagens.html">
         <span class="portal-nav-icon">✉</span><span>Mensagens</span>
@@ -1023,7 +1027,8 @@
 
     // ---------- 7. Publicar rascunho ----------
     async function publicarAviso(id, btn) {
-      if (!confirm('Publicar este comunicado agora? Ele aparecerá imediatamente para os usuários.')) return;
+      if (!(await PAPDialogo.confirmar('Ele aparecerá imediatamente para os usuários.',
+              { titulo: 'Publicar comunicado agora?', confirmar: 'Publicar' }))) return;
 
       btn.disabled = true;
       btn.textContent = '…';

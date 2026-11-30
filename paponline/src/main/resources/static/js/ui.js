@@ -4,7 +4,6 @@
   if (window.__PAP_UI_INITIALIZED__) return;
   window.__PAP_UI_INITIALIZED__ = true;
 
-  const STORAGE_PREFIX = 'pap-appearance';
   const LEGACY_STORAGE_KEY = 'pap-appearance';
   const palettes = {
     default: { label: 'Padrão', protanopia: false, deuteranopia: false, tritanopia: false },
@@ -24,30 +23,27 @@
     }
   }
 
-  let preferenceScope = getRole();
-  // Começa com o último usuário deste perfil (mesma regra do aparencia-boot.js), para que a
-  // preferência aplicada antes do login resolvido seja a mesma de depois — sem "piscar".
-  let preferenceIdentity = (function () {
-    try { return localStorage.getItem(`${STORAGE_PREFIX}:last:${preferenceScope}`); } catch (_) { return null; }
-  })();
+  // Aparência é uma preferência do USUÁRIO neste dispositivo (não mais uma por perfil/tela),
+  // lida pela mesma regra de aparencia-boot.js. Antes, cada perfil e a tela de login tinham
+  // chaves diferentes, e o tema mudava "sozinho" ao navegar ou antes da sessão carregar.
+  let preferenceIdentity = null;
 
-  function storageKey() {
-    return `${STORAGE_PREFIX}:${preferenceScope}:${preferenceIdentity || 'tipo-acesso'}`;
+  function lerChave(chave) {
+    try { return JSON.parse(localStorage.getItem(chave) || 'null'); } catch (_) { return null; }
   }
 
   function readPreferences() {
-    try {
-      const scoped = JSON.parse(localStorage.getItem(storageKey())) || null;
-      if (scoped) return scoped;
-      return JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY)) || {};
-    } catch (_) {
-      return {};
-    }
+    if (window.PAPAparencia) return window.PAPAparencia.ler(preferenceIdentity) || {};
+    return lerChave(`pap-aparencia:usuario:${preferenceIdentity}`) || lerChave('pap-aparencia:dispositivo')
+      || lerChave(LEGACY_STORAGE_KEY) || {};
   }
 
   function savePreferences(preferences) {
     try {
-      localStorage.setItem(storageKey(), JSON.stringify(preferences));
+      if (preferenceIdentity) {
+        localStorage.setItem(`pap-aparencia:usuario:${preferenceIdentity}`, JSON.stringify(preferences));
+      }
+      localStorage.setItem('pap-aparencia:dispositivo', JSON.stringify(preferences));
     } catch (_) {}
   }
 
@@ -214,7 +210,7 @@
         const stableId = identity?.id;
         if (stableId) {
           preferenceIdentity = String(stableId);
-          try { localStorage.setItem(`${STORAGE_PREFIX}:last:${preferenceScope}`, preferenceIdentity); } catch (_) {}
+          try { localStorage.setItem('pap-aparencia:ultimo-usuario', preferenceIdentity); } catch (_) {}
         }
         if (identity && identity.fotoUrl) {
           document.querySelectorAll('#userAvatar, .portal-avatar, .pro-user .avatar, #perfilAvatar, #profileAvatar')
@@ -222,7 +218,10 @@
         }
       } catch (_) {}
     }
-    applyPreferences(readPreferences());
+    const atuais = readPreferences();
+    applyPreferences(atuais);
+    // Mantém login/cadastro com a mesma aparência do último usuário.
+    try { localStorage.setItem('pap-aparencia:dispositivo', JSON.stringify(atuais)); } catch (_) {}
     const wrapper = document.querySelector('[data-appearance-section] .appearance-controls');
     refreshAppearanceControls(wrapper);
   }

@@ -1,19 +1,48 @@
 /*
- * Aplica tema e paleta (daltonismo) ANTES da página ser desenhada, evitando o "piscar"
- * e as diferenças entre telas. Usa a mesma chave de armazenamento de ui.js:
- * pap-appearance:<perfil>:<id do usuário>, lembrando o último usuário de cada perfil.
+ * Aplica tema (claro/noturno) e paleta (daltonismo) ANTES da página ser desenhada.
+ * Mesma regra de leitura de ui.js (window.PAPAparencia), para que todas as telas —
+ * inclusive login e cadastro — mostrem sempre a mesma aparência, sem "piscar".
+ *
+ * Chaves (localStorage):
+ *   pap-aparencia:usuario:<id>   preferência de cada usuário neste dispositivo
+ *   pap-aparencia:ultimo-usuario último usuário identificado neste dispositivo
+ *   pap-aparencia:dispositivo    última aparência aplicada (telas públicas)
  */
 (function () {
-  try {
-    var p = location.pathname;
-    var perfil = p.indexOf('/aluno/') >= 0 ? 'aluno'
-      : p.indexOf('/profissional/') >= 0 ? 'profissional'
-        : p.indexOf('/admin/') >= 0 ? 'admin' : 'public';
-    var id = localStorage.getItem('pap-appearance:last:' + perfil) || 'tipo-acesso';
-    var pref = JSON.parse(localStorage.getItem('pap-appearance:' + perfil + ':' + id) || 'null')
-      || JSON.parse(localStorage.getItem('pap-appearance') || '{}') || {};
-    var paletas = { 'default': 1, protanopia: 1, deuteranopia: 1, tritanopia: 1 };
-    document.documentElement.setAttribute('data-theme', pref.theme === 'dark' ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-palette', paletas[pref.palette] ? pref.palette : 'default');
-  } catch (e) { /* armazenamento indisponível: mantém o padrão */ }
+  var PALETAS = { 'default': 1, protanopia: 1, deuteranopia: 1, tritanopia: 1 };
+
+  function ler(chave) {
+    try { return JSON.parse(localStorage.getItem(chave) || 'null'); } catch (e) { return null; }
+  }
+
+  function preferenciaDoUsuario(id) {
+    if (!id) return null;
+    var pref = ler('pap-aparencia:usuario:' + id);
+    if (pref) return pref;
+    // Migração do formato antigo (uma chave por perfil).
+    var antigos = ['aluno', 'profissional', 'admin', 'public'];
+    for (var i = 0; i < antigos.length; i++) {
+      pref = ler('pap-appearance:' + antigos[i] + ':' + id);
+      if (pref) return pref;
+    }
+    return null;
+  }
+
+  function ler_preferencias(id) {
+    var usuario = id;
+    if (!usuario) {
+      try { usuario = localStorage.getItem('pap-aparencia:ultimo-usuario'); } catch (e) { usuario = null; }
+    }
+    return preferenciaDoUsuario(usuario) || ler('pap-aparencia:dispositivo') || ler('pap-appearance') || {};
+  }
+
+  function aplicar(pref) {
+    pref = pref || {};
+    var raiz = document.documentElement;
+    raiz.setAttribute('data-theme', pref.theme === 'dark' ? 'dark' : 'light');
+    raiz.setAttribute('data-palette', PALETAS[pref.palette] ? pref.palette : 'default');
+  }
+
+  window.PAPAparencia = { ler: ler_preferencias, aplicar: aplicar };
+  aplicar(ler_preferencias(null));
 })();

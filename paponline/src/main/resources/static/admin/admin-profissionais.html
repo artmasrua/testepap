@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PAP Online | Profissionais</title>
   <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/portais.css">
   <link rel="stylesheet" href="/css/paletas.css">
@@ -97,7 +98,7 @@
       font-size:17px;
       flex-shrink:0;
     }
-    .admin-stat-ico.blue{ background:var(--info-bg, #e8f0ff); color:var(--blue, #2059dc); }
+    .admin-stat-ico.blue{ background:var(--info-bg, #e8f0ff); color:var(--info, #2059dc); }
     .admin-stat-ico.purple{ background:var(--purple-bg, #f0e8ff); color:var(--purple, #7732d9); }
     .admin-stat-ico.green{ background:var(--success-bg, #e5f6ef); color:var(--success, #0b8b61); }
     .admin-stat-ico.orange{ background:var(--warning-bg, #fff1df); color:var(--warning, #c35b0b); }
@@ -190,6 +191,10 @@
       white-space:nowrap;
     }
     .admin-tabela-pill.active{ background:var(--success-bg, #e5f6ef); color:var(--success, #0b8b61); }
+    .admin-tabela-pill.suspended{ background:var(--warning-bg, #fff8df); color:var(--warning, #8a5a00); }
+    .admin-acao.warning:hover{ border-color:var(--warning-border, #f5d67a); color:var(--warning, #8a5a00); }
+    a.admin-acao{ display:inline-grid; place-items:center; text-decoration:none; }
+    .admin-acao-nota{ font-size:11px; color:var(--muted, #64738d); }
     .admin-tabela-pill.inactive{ background:var(--surface-alt, #eef1f7); color:var(--muted, #64738d); }
 
     .admin-tabela-acoes{
@@ -210,7 +215,7 @@
       font-size:13px;
       transition:all .15s;
     }
-    .admin-acao:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--blue, #2059dc); }
+    .admin-acao:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--info, #2059dc); }
     .admin-acao.danger:hover{ border-color:var(--danger-border, #f7c9c4); color:var(--danger, #d42f26); }
     .admin-acao.success:hover{ border-color:var(--success-border, #b8e4d3); color:var(--success, #0b8b61); }
 
@@ -331,7 +336,7 @@
       border:1px solid var(--line, #dfe6f1);
       color:var(--muted, #64738d);
     }
-    .modal-btn.cancel:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--blue, #2059dc); }
+    .modal-btn.cancel:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--info, #2059dc); }
     .modal-btn.confirm{
       background:var(--blue, #2059dc);
       color:#fff;
@@ -377,6 +382,9 @@
       </a>
       <a class="portal-nav-link" href="/admin/admin-alunos.html">
         <span class="portal-nav-icon">♧</span><span>Alunos</span>
+      </a>
+      <a class="portal-nav-link" href="/admin/admin-atendimentos.html">
+        <span class="portal-nav-icon" data-icon="history"></span><span>Atendimentos</span>
       </a>
       <a class="portal-nav-link" href="/admin/admin-mensagens.html">
         <span class="portal-nav-icon">✉</span><span>Mensagens</span>
@@ -436,7 +444,8 @@
         <select class="admin-filtro" id="filtroStatus" aria-label="Filtrar por status">
           <option value="all">Todos os profissionais</option>
           <option value="ativo">Ativos</option>
-          <option value="inativo">Inativos</option>
+          <option value="suspenso">Suspensos</option>
+          <option value="inativo">Excluídos</option>
         </select>
         <button class="admin-btn-novo" type="button" id="btnNovoProfissional">
           + Novo profissional
@@ -548,9 +557,9 @@
           <small>Determina as áreas de atuação.</small>
         </div>
         <div class="modal-campo span-2" id="campoSenhaWrap">
-          <label for="novaSenha">Senha inicial *</label>
+          <label for="novaSenha" id="rotuloSenha">Senha inicial *</label>
           <input id="novaSenha" type="password" required placeholder="Mínimo de 8 caracteres" minlength="8">
-          <small>Mínimo 8 caracteres, com maiúsculas, minúsculas e números.</small>
+          <small id="dicaSenha">Mínimo 8 caracteres, com maiúsculas, minúsculas e números.</small>
         </div>
       </div>
 
@@ -565,11 +574,11 @@
 <!-- ============ MODAL CONFIRMAR DESATIVAÇÃO ============ -->
 <div class="modal-overlay" id="modalDesativar" style="display:none">
   <div class="modal-box" style="max-width:420px">
-    <h2>Desativar profissional</h2>
+    <h2>Excluir profissional</h2>
     <p id="modalDesativarTexto">Tem certeza que deseja desativar este profissional?</p>
     <div class="modal-actions">
       <button type="button" class="modal-btn cancel" id="btnCancelarDesativar">Cancelar</button>
-      <button type="button" class="modal-btn danger" id="btnConfirmarDesativar">Desativar</button>
+      <button type="button" class="modal-btn danger" id="btnConfirmarDesativar">Excluir</button>
     </div>
   </div>
 </div>
@@ -745,7 +754,8 @@
 
       const filtrados = state.profissionais.filter(p => {
         if (filtro === 'ativo' && p.ativo === false) return false;
-        if (filtro === 'inativo' && p.ativo !== false) return false;
+        if (filtro === 'suspenso' && p.suspenso !== true) return false;
+        if (filtro === 'inativo' && (p.ativo !== false || p.suspenso === true)) return false;
         if (!termo) return true;
         const busca = (p.nome || '') + ' ' + (p.crp || '') + ' ' + (p.cargo || '');
         return busca.toLowerCase().includes(termo);
@@ -770,6 +780,8 @@
 
       tbody.innerHTML = filtrados.map(p => {
         const ativo = p.ativo !== false;
+        const suspenso = p.suspenso === true;
+        const excluido = !ativo && !suspenso;
         return `
         <tr>
           <td>
@@ -784,17 +796,19 @@
           <td><span class="admin-tabela-crp">${escapeHtml(p.crp || '—')}</span></td>
           <td>${escapeHtml(p.cargo || '—')}</td>
           <td>
-            <span class="admin-tabela-pill ${ativo ? 'active' : 'inactive'}">
-              ${ativo ? 'Ativo' : 'Inativo'}
+            <span class="admin-tabela-pill ${ativo ? 'active' : suspenso ? 'suspended' : 'inactive'}">
+              ${ativo ? 'Ativo' : suspenso ? 'Suspenso' : 'Excluído'}
             </span>
           </td>
           <td>
             <div class="admin-tabela-acoes">
-              <button class="admin-acao" data-editar="${p.id}" title="Editar" type="button">✎</button>
-              ${ativo ? `
-                <button class="admin-acao danger" data-desativar="${p.id}" title="Desativar" type="button">✕</button>
-              ` : `
-                <button class="admin-acao success" data-reativar="${p.id}" title="Reativar" type="button">✓</button>
+              ${excluido ? '<span class="admin-acao-nota">Conta anonimizada</span>' : `
+                <button class="admin-acao" data-editar="${p.id}" title="Editar dados e senha" aria-label="Editar ${escapeHtml(p.nome)}" type="button">✎</button>
+                <a class="admin-acao" href="/admin/admin-atendimentos.html?profissional=${p.id}" title="Histórico de atendimentos" aria-label="Histórico de ${escapeHtml(p.nome)}">☰</a>
+                ${suspenso
+                  ? `<button class="admin-acao success" data-reativar="${p.id}" title="Reativar" aria-label="Reativar ${escapeHtml(p.nome)}" type="button">▶</button>`
+                  : `<button class="admin-acao warning" data-suspender="${p.id}" title="Suspender temporariamente" aria-label="Suspender ${escapeHtml(p.nome)}" type="button">⏸</button>`}
+                <button class="admin-acao danger" data-desativar="${p.id}" title="Excluir (anonimizar)" aria-label="Excluir ${escapeHtml(p.nome)}" type="button">✕</button>
               `}
             </div>
           </td>
@@ -812,6 +826,9 @@
       tbody.querySelectorAll('[data-reativar]').forEach(btn => {
         btn.addEventListener('click', () => reativarProfissional(Number(btn.dataset.reativar)));
       });
+      tbody.querySelectorAll('[data-suspender]').forEach(btn => {
+        btn.addEventListener('click', () => suspenderProfissional(Number(btn.dataset.suspender)));
+      });
     }
 
     // ---------- 6. Modal novo ----------
@@ -822,6 +839,8 @@
       set('modalDescricao', 'Cadastre um novo profissional do PAP. A senha inicial deverá ser alterada no primeiro acesso.');
       document.getElementById('btnSalvarModal').textContent = 'Cadastrar';
       document.getElementById('campoSenhaWrap').style.display = '';
+      set('rotuloSenha', 'Senha inicial *');
+      set('dicaSenha', 'Mínimo 8 caracteres, com maiúsculas, minúsculas e números.');
 
       document.getElementById('novoNome').value = '';
       document.getElementById('novoEmail').value = '';
@@ -845,8 +864,10 @@
       set('modalTitulo', 'Editar profissional');
       set('modalDescricao', 'Atualize os dados do profissional. A área de atendimento acompanha o cargo selecionado.');
       document.getElementById('btnSalvarModal').textContent = 'Salvar';
-      // A senha do profissional só pode ser alterada pelo próprio titular (perfil > segurança).
-      document.getElementById('campoSenhaWrap').style.display = 'none';
+      // Redefinição de senha pela coordenação (o profissional pode trocá-la depois no perfil).
+      document.getElementById('campoSenhaWrap').style.display = '';
+      set('rotuloSenha', 'Redefinir senha (opcional)');
+      set('dicaSenha', 'Deixe em branco para manter a senha atual. Se preencher, informe a nova senha ao profissional.');
 
       document.getElementById('novoNome').value = prof.nome || '';
       document.getElementById('novoEmail').value = prof.email || '';
@@ -917,7 +938,7 @@
 
       try {
         const payload = { nome, email, telefone, crp, cargo };
-        if (senha) payload.senha = senha;
+        if (senha && modo === 'novo') payload.senha = senha;
 
         const url = modo === 'novo'
                 ? '/profissionais'
@@ -937,7 +958,25 @@
           throw new Error(erro.message || `Erro ${r.status} ao salvar`);
         }
 
+        let senhaRedefinida = false;
+        if (modo !== 'novo' && senha) {
+          const rs = await fetch(`/profissionais/${state.modalAberto.id}/senha/redefinir`, {
+            method: 'PATCH', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ novaSenha: senha })
+          });
+          if (!rs.ok) {
+            const erro = await rs.json().catch(() => ({}));
+            throw new Error('Dados salvos, mas a senha não foi redefinida: ' + (erro.message || `erro ${rs.status}`));
+          }
+          senhaRedefinida = true;
+        }
+
         fecharModal();
+        if (window.PAPUI && PAPUI.toast) {
+          PAPUI.toast(modo === 'novo' ? 'Profissional cadastrado.'
+                  : senhaRedefinida ? 'Dados salvos e senha redefinida.' : 'Dados salvos.', 'sucesso');
+        }
         await carregarProfissionais();
       } catch (e) {
         console.error('Erro ao salvar profissional', e);
@@ -961,7 +1000,7 @@
 
       state.desativarId = id;
       set('modalDesativarTexto',
-              `Tem certeza que deseja desativar ${prof.nome}? O profissional perderá o acesso ao sistema, mas os prontuários serão mantidos conforme o CFP.`);
+              `Excluir ${prof.nome}? Os dados de identificação serão anonimizados (LGPD) e a conta não poderá ser reativada. Prontuários e histórico são mantidos conforme o CFP. Para afastar o profissional temporariamente, use "Suspender".`);
       document.getElementById('modalDesativar').style.display = 'flex';
     }
 
@@ -975,7 +1014,7 @@
 
       const btn = document.getElementById('btnConfirmarDesativar');
       btn.disabled = true;
-      btn.textContent = 'Desativando…';
+      btn.textContent = 'Excluindo…';
 
       try {
         const r = await fetch(`/profissionais/${state.desativarId}`, {
@@ -991,16 +1030,35 @@
         console.error('Erro ao desativar', e);
         alert('Não foi possível desativar o profissional. Tente novamente.');
         btn.disabled = false;
-        btn.textContent = 'Desativar';
+        btn.textContent = 'Excluir';
       }
     }
 
-    // ---------- 10. Reativar ----------
-    async function reativarProfissional(id) {
-      // Contas desativadas são anonimizadas (LGPD) e não podem ser restauradas.
-      if (window.PAPUI && window.PAPUI.toast) {
-        window.PAPUI.toast('Contas desativadas são anonimizadas conforme a LGPD e não podem ser reativadas. Cadastre o profissional novamente.', 'aviso');
+    // ---------- 10. Suspender / Reativar ----------
+    async function alterarSuspensao(id, acao) {
+      const r = await fetch(`/profissionais/${id}/${acao}`, { method: 'PATCH', credentials: 'include' });
+      if (!r.ok) {
+        const erro = await r.json().catch(() => ({}));
+        PAPDialogo.alerta(erro.message || 'Não foi possível concluir a ação.', { tipo: 'erro' });
+        return;
       }
+      if (window.PAPUI && PAPUI.toast) PAPUI.toast(acao === 'suspender' ? 'Profissional suspenso.' : 'Profissional reativado.', 'sucesso');
+      await carregarProfissionais();
+    }
+
+    async function suspenderProfissional(id) {
+      const prof = state.profissionais.find(p => p.id === id);
+      const ok = await PAPDialogo.confirmar(
+              `${prof ? prof.nome : 'O profissional'} perderá o acesso e deixará de aparecer para agendamento, mas os dados e o histórico são mantidos. Você pode reativar a conta a qualquer momento.\nAtendimentos já agendados continuam na agenda: remarque-os se necessário.`,
+              { titulo: 'Suspender profissional', confirmar: 'Suspender' });
+      if (ok) await alterarSuspensao(id, 'suspender');
+    }
+
+    async function reativarProfissional(id) {
+      const prof = state.profissionais.find(p => p.id === id);
+      const ok = await PAPDialogo.confirmar(`${prof ? prof.nome : 'O profissional'} voltará a acessar o sistema e a receber agendamentos.`,
+              { titulo: 'Reativar profissional', confirmar: 'Reativar' });
+      if (ok) await alterarSuspensao(id, 'reativar');
     }
 
     // ---------- 11. Eventos ----------

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PAP Online | Solicitações de adaptação</title>
     <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/portais.css">
     <link rel="stylesheet" href="/css/paletas.css">
@@ -23,7 +24,7 @@
             font:600 11px Inter,Arial,sans-serif; cursor:pointer;
             transition:all .15s; display:inline-flex; align-items:center; gap:6px;
         }
-        .sol-chip:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--blue, #2059dc); }
+        .sol-chip:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--info, #2059dc); }
         .sol-chip.ativo{ background:var(--blue, #2059dc); color:#fff; border-color:var(--blue, #2059dc); }
         .sol-chip-atraso{ border-color:var(--danger,#b42318); color:var(--danger,#b42318); }
         .sol-chip-atraso.ativo{ background:var(--danger,#b42318); border-color:var(--danger,#b42318); color:#fff; }
@@ -39,7 +40,7 @@
         .sol-stats{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:20px; }
         .sol-stat{ display:flex; align-items:center; gap:12px; padding:16px; background:var(--surface, #fff); border:1px solid var(--portal-line); border-radius:12px; }
         .sol-stat-ico{ width:40px; height:40px; border-radius:10px; display:grid; place-items:center; font-size:17px; flex-shrink:0; }
-        .sol-stat-ico.blue{ background:var(--info-bg, #e8f0ff); color:var(--blue, #2059dc); }
+        .sol-stat-ico.blue{ background:var(--info-bg, #e8f0ff); color:var(--info, #2059dc); }
         .sol-stat-ico.orange{ background:var(--warning-bg, #fff1df); color:var(--warning, #c35b0b); }
         .sol-stat-ico.green{ background:var(--success-bg, #e5f6ef); color:var(--success, #0b8b61); }
         .sol-stat-ico.red{ background:var(--danger-bg, #ffeae8); color:var(--danger, #d42f26); }
@@ -57,7 +58,7 @@
             border:1px solid transparent; transition:background .15s, border-color .15s; margin-bottom:2px;
         }
         .sol-card:hover{ background:var(--surface-alt, #f7faff); }
-        .sol-card.selecionado{ background:var(--info-bg, #eaf1ff); border-color:#c7d9f5; }
+        .sol-card.selecionado{ background:var(--info-bg, #eaf1ff); border-color:var(--line, #c7d9f5); }
         .sol-card-avatar{ width:38px; height:38px; border-radius:50%; background:var(--blue, #3b7bea); color:#fff; display:grid; place-items:center; font-size:11px; font-weight:700; flex-shrink:0; }
         .sol-card-info{ flex:1; min-width:0; }
         .sol-card-topo{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:4px; }
@@ -70,7 +71,7 @@
         .sol-detalhe{ background:var(--surface, #fff); border:1px solid var(--portal-line); border-radius:14px; padding:24px 26px; position:sticky; top:20px; }
         .sol-detalhe-vazio{ padding:60px 24px; text-align:center; color:var(--muted, #75829c); font-size:12px; line-height:1.6; }
         .sol-detalhe-vazio b{ display:block; font-size:14px; color:var(--text, #34415a); margin-bottom:6px; }
-        .sol-detalhe-vazio .ico{ width:52px; height:52px; border-radius:50%; background:var(--info-bg, #e8f0ff); color:var(--blue, #2059dc); display:grid; place-items:center; font-size:22px; margin:0 auto 14px; }
+        .sol-detalhe-vazio .ico{ width:52px; height:52px; border-radius:50%; background:var(--info-bg, #e8f0ff); color:var(--info, #2059dc); display:grid; place-items:center; font-size:22px; margin:0 auto 14px; }
 
         .sol-detalhe-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:18px; border-bottom:1px solid var(--line, #edf0f5); margin-bottom:18px; }
         .sol-detalhe-titulo{ font-size:16px; font-weight:700; color:var(--portal-text); margin:0 0 6px; line-height:1.3; }
@@ -78,7 +79,7 @@
 
         .sol-secao{ margin-bottom:20px; }
         .sol-secao-titulo{ font-size:11px; font-weight:700; color:var(--portal-text); margin:0 0 8px; text-transform:uppercase; letter-spacing:.4px; display:flex; align-items:center; gap:6px; }
-        .sol-secao-titulo .ico{ width:16px; height:16px; color:var(--blue, #2059dc); }
+        .sol-secao-titulo .ico{ width:16px; height:16px; color:var(--info, #2059dc); }
         .sol-secao-texto{ font-size:13px; color:var(--text, #52617a); line-height:1.65; margin:0; }
 
         .sol-anexos-lista{ display:grid; gap:8px; }
@@ -96,7 +97,7 @@
         .sol-aluno-meta{ font-size:11px; color:var(--muted, #7e8ba2); margin:0; }
 
         .sol-timeline{ position:relative; padding-left:24px; }
-        .sol-timeline::before{ content:""; position:absolute; left:8px; top:6px; bottom:6px; width:2px; background:#e4eaf2; }
+        .sol-timeline::before{ content:""; position:absolute; left:8px; top:6px; bottom:6px; width:2px; background:var(--surface-alt, #e4eaf2); }
         .sol-tl-item{ position:relative; padding-bottom:14px; }
         .sol-tl-item:last-child{ padding-bottom:0; }
         .sol-tl-marcador{ position:absolute; left:-24px; top:2px; width:18px; height:18px; border-radius:50%; background:var(--surface, #fff); border:2px solid #cfd5e2; display:grid; place-items:center; }
@@ -107,9 +108,9 @@
         .sol-tl-data{ font-size:11px; color:var(--muted, #8290a6); margin:0; }
 
         .sol-parecer-box{ padding:14px 16px; border-radius:10px; font-size:12px; line-height:1.6; }
-        .sol-parecer-box.deferida{ background:#f0faf5; border:1px solid var(--success-border, #b8e4d3); color:#0a5a3d; }
+        .sol-parecer-box.deferida{ background:var(--success-bg, #f0faf5); border:1px solid var(--success-border, #b8e4d3); color:#0a5a3d; }
         .sol-parecer-box.indeferida{ background:var(--danger-bg, #fff0ee); border:1px solid var(--danger-border, #ffc7c1); color:var(--danger, #8a221a); }
-        .sol-parecer-box.pendente{ background:#f3ecff; border:1px solid #d9c9f5; color:#4b2a82; }
+        .sol-parecer-box.pendente{ background:var(--purple-bg, #f3ecff); border:1px solid #d9c9f5; color:#4b2a82; }
         .sol-parecer-assinatura{ margin-top:8px; font-size:10px; font-style:italic; opacity:.8; }
 
         .sol-acoes{ display:flex; gap:9px; margin-top:24px; padding-top:18px; border-top:1px solid var(--line, #edf0f5); flex-wrap:wrap; }
@@ -121,7 +122,7 @@
         .btn-rejeitar{ background:var(--surface, #fff); border:1.5px solid var(--danger-border, #f7c9c4); color:var(--danger, #d42f26); }
         .btn-rejeitar:hover{ background:var(--danger-bg, #fff0ee); }
         .btn-neutral{ background:var(--surface, #fff); border:1.5px solid var(--line, #dfe6f1); color:var(--muted, #64738d); }
-        .btn-neutral:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--blue, #2059dc); }
+        .btn-neutral:hover{ border-color:var(--accent-soft, #7ba1f5); color:var(--info, #2059dc); }
 
         .modal-overlay{ position:fixed; inset:0; background:rgba(10,26,63,.55); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px; }
         .modal-box{ background:var(--surface, #fff); border-radius:14px; padding:26px 28px; max-width:520px; width:100%; box-shadow:0 20px 60px rgba(10,26,63,.25); }
@@ -140,7 +141,7 @@
         .modal-btn.confirm:disabled{ opacity:.55; cursor:not-allowed; }
 
         .sol-pill{ display:inline-flex; align-items:center; padding:5px 11px; border-radius:99px; font-size:10px; font-weight:700; white-space:nowrap; }
-        .sol-pill.ENVIADA{ background:var(--info-bg, #eaf1ff); color:var(--blue, #2059dc); }
+        .sol-pill.ENVIADA{ background:var(--info-bg, #eaf1ff); color:var(--info, #2059dc); }
         .sol-pill.EM_ANALISE{ background:var(--warning-bg, #fff1df); color:var(--warning, #c35b0b); }
         .sol-pill.DEFERIDA{ background:var(--success-bg, #e5f6ef); color:var(--success, #0b8b61); }
         .sol-pill.INDEFERIDA{ background:var(--danger-bg, #ffeae8); color:var(--danger, #d42f26); }

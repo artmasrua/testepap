@@ -114,6 +114,7 @@ public class ProfissionalService {
         p.setCargo("ANONIMIZADO");
         p.setSenha(passwordEncoder.encode(UUID.randomUUID().toString()));
         p.setAtivo(false);
+        p.setSuspenso(false);
         repository.save(p);
     }
 

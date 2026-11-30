@@ -9,6 +9,7 @@ public record AlunoResponse(
         String telefone,
         String fotoUrl,
         Boolean ativo,
+        Boolean suspenso,
         String matricula,
         String curso,
         String vinculo,
@@ -17,7 +18,7 @@ public record AlunoResponse(
 ) {
     public static AlunoResponse from(Aluno aluno) {
         return new AlunoResponse(aluno.getId(), aluno.getNome(), aluno.getEmail(),
-                aluno.getTelefone(), aluno.getFotoUrl(), aluno.getAtivo(),
+                aluno.getTelefone(), aluno.getFotoUrl(), aluno.getAtivo(), Boolean.TRUE.equals(aluno.getSuspenso()),
                 aluno.getMatricula(), aluno.getCurso(), aluno.getVinculo(),
                 aluno.getVinculoStatus(), aluno.getVinculoVerificadoEm());
     }

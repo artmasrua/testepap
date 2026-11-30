@@ -14,4 +14,6 @@ public interface NotificacaoRepository extends JpaRepository<Notificacao, Long> 
     long countByUsuarioIdAndLidaFalse(Long usuarioId);
 
     boolean existsByUsuarioIdAndTipoAndReferenciaId(Long usuarioId, String tipo, Long referenciaId);
+
+    List<Notificacao> findByUsuarioIdAndTipoAndReferenciaIdAndLidaFalse(Long usuarioId, String tipo, Long referenciaId);
 }

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PAP Online | Olá, Aluno</title>
     <script src="/js/aparencia-boot.js"></script>
+  <script src="/js/dialogos.js"></script>
   <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/portais.css">
     <link rel="stylesheet" href="/css/paletas.css">
@@ -159,7 +160,7 @@
                         <h2>Comunicados institucionais</h2>
                         <p>Acompanhe informações importantes da equipe PAP.</p>
                     </div>
-                    <span class="portal-muted">Avisos</span>
+                    <span class="portal-muted" id="avisosContador">Avisos</span>
                 </div>
                 <div id="avisosLista">
                     <div class="portal-empty">
@@ -362,10 +363,21 @@
             try {
                 const r = await fetch('/avisos', { credentials: 'include' });
                 if (!r.ok) throw new Error('HTTP ' + r.status);
-                const lista = (await r.json())
-                    .filter(a => a.status === 'PUBLICADO')
+                const todos = (await r.json()).filter(a => a.status === 'PUBLICADO');
+                const lista = [...todos]
                     .sort((a, b) => new Date(b.criadoEm) - new Date(a.criadoEm))
                     .slice(0, 3);
+                const contador = document.getElementById('avisosContador');
+                if (window.PAPAvisos && todos.length) {
+                    const cabecalho = container.closest('section').querySelector('.portal-panel-head');
+                    if (contador) contador.remove();
+                    const btn = PAPAvisos.ligarBotao(cabecalho, () => todos);
+                    if (btn) btn.textContent = `Ver todos (${todos.length})`;
+                    container.onclick = (ev) => {
+                        const item = ev.target.closest('[data-aviso-id]');
+                        if (item) PAPAvisos.abrir(todos, Number(item.dataset.avisoId));
+                    };
+                }
 
                 if (!lista.length) {
                     container.innerHTML = `
@@ -383,7 +395,7 @@
                     const preview = texto.length > 140 ? texto.substring(0, 140) + '…' : texto;
                     const categoria = a.categoria ? a.categoria.toLowerCase() : 'aviso';
                     return `
-              <div class="portal-announcement ${a.destaque ? 'admin-announcement' : ''}">
+              <div class="portal-announcement pap-av-clicavel ${a.destaque ? 'admin-announcement' : ''}" data-aviso-id="${a.id}" title="Ver comunicado completo">
                 <div>
                   <b>${escapeHtml(a.titulo)}</b>
                   <p>${escapeHtml(preview)}</p>
@@ -419,6 +431,7 @@
     })();
 </script>
 
+<script src="/js/avisos-painel.js"></script>
 <script src="/js/ui.js"></script>
 </body>
 </html>

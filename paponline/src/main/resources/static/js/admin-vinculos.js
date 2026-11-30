@@ -39,7 +39,8 @@
   }
 
   async function reverificar() {
-    if (!confirm('Reverificar o vínculo de todos os estudantes ativos com a fonte institucional atual?')) return;
+    if (!(await PAPDialogo.confirmar('O vínculo de todos os estudantes ativos será conferido de novo com a fonte institucional atual.',
+        { titulo: 'Reverificar vínculos', confirmar: 'Reverificar' }))) return;
     const btn = $('btnReverificar');
     btn.disabled = true;
     try {

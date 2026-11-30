@@ -140,7 +140,10 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
         if (path.startsWith("/avisos") && !Set.of("GET", "HEAD").contains(method)) return admin;
         if (path.equals("/notificacoes") && "POST".equals(method)) return admin;
         if (path.startsWith("/atendimentos") && "ADMIN".equals(perfil)
-                && !Set.of("GET", "HEAD").contains(method)) return false;
+                && !Set.of("GET", "HEAD").contains(method)) {
+            // Coordenação só pode gerir faltas (justificar/anular); nunca agendar ou finalizar.
+            return "PATCH".equals(method) && path.matches("/atendimentos/\\d+/falta/(justificativa|anular)");
+        }
         return true;
     }
 
