@@ -185,7 +185,8 @@ input:focus, select:focus, textarea:focus {
 }
 
 .password-wrap {
-    position: relative
+    position: relative;
+    display: flow-root
 }
 
 .password-wrap input {
@@ -195,12 +196,15 @@ input:focus, select:focus, textarea:focus {
 .eye {
     position: absolute;
     right: 12px;
-    top: 17px;
+    top: calc(50% + 4px);
+    transform: translateY(-50%);
     border: 0;
     background: none;
     color: #91a0b8;
     cursor: pointer;
-    font-size: 18px
+    font-size: 18px;
+    width: 38px;
+    height: 38px
 }
 
 .form-between {
@@ -1028,9 +1032,19 @@ input:focus, select:focus, textarea:focus {
 
 .exit-link {
     margin-top: auto;
-    padding: 12px 15px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 14px;
+    border: 0;
     border-radius: 9px;
-    color: white
+    background: #1d407f;
+    color: white;
+    font: 600 14px Inter, Arial, sans-serif;
+    text-align: left;
+    cursor: pointer
 }
 
 .pro-main {

@@ -101,7 +101,7 @@
         </a>
         <a class="side-link" href="/profissional/profissional-prontuario.html"><span class="nav-ico" data-icon="document"></span>Prontuários</a>
         <a class="side-link" href="/profissional/profissional-mensagens.html">
-            <span class="nav-ico">▢</span>Mensagens
+            <span class="nav-ico" data-icon="message"></span>Mensagens
         </a>
         <a class="side-link" href="/profissional/profissional-solicitacoes.html">
             <span class="nav-ico">♧</span>Solicitações
@@ -377,9 +377,6 @@
                     const rp = await fetch(`/profissionais/${state.usuario.id}`, { credentials: 'include' });
                     if (rp.ok) {
                         state.profissional = await rp.json();
-                        if (state.profissional.crp) {
-                            set('userDetail', state.profissional.crp + (state.profissional.cargo ? ' · ' + state.profissional.cargo : ''));
-                        }
                     }
                 } catch (_) {}
 
