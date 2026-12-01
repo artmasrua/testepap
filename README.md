@@ -97,6 +97,7 @@ O que mudou nesta revisão, como demonstrar e o que ainda depende da Unifor est�
 
 ## Documentação
 
+- Visão geral e guia completo do sistema: [`docs/GUIA-DO-SISTEMA.md`](docs/GUIA-DO-SISTEMA.md)
 - Backend e execução: [`paponline/README.md`](paponline/README.md)
 - API, configuração e rastreabilidade: [`paponline/CONTRATO-BACKEND.md`](paponline/CONTRATO-BACKEND.md)
 - Especificação oficial: [`docs/Especificação de Requisitos de Software — PAP Online.md`](docs/Especificação%20de%20Requisitos%20de%20Software%20%E2%80%94%20PAP%20Online.md)
