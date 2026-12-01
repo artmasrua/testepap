@@ -150,6 +150,7 @@
   // ------------------------------------------------------------------ LGPD
   function criarSecaoLgpd() {
     if (document.getElementById('papLgpd')) return document.getElementById('papLgpd');
+    const admin = sessao && sessao.tipo === 'ADMIN';
     const secao = document.createElement('section');
     secao.id = 'papLgpd';
     secao.className = 'pap-lgpd';
@@ -158,30 +159,34 @@
       <div class="pap-lgpd-head">
         <div>
           <h2 id="papLgpdTitulo">Privacidade e seus dados (LGPD)</h2>
-          <p>Você pode consultar, corrigir e pedir a exclusão dos seus dados pessoais (Lei nº 13.709/2018, art. 18).
-             A coordenação responde em até 15 dias.</p>
+          <p>${admin
+            ? 'Consulte e baixe os dados pessoais associados à sua conta.'
+            : 'Você pode consultar e corrigir seus dados pessoais (Lei nº 13.709/2018, art. 18). A coordenação responde em até 15 dias.'}</p>
         </div>
       </div>
       <div class="pap-lgpd-acoes">
         <button type="button" class="pap-lgpd-btn primario" data-lgpd-acao="baixar">↓ Baixar meus dados</button>
-        <button type="button" class="pap-lgpd-btn" data-lgpd-tipo="ACESSO">Solicitar acesso completo</button>
-        <button type="button" class="pap-lgpd-btn" data-lgpd-tipo="CORRECAO">Solicitar correção</button>
-        <button type="button" class="pap-lgpd-btn" data-lgpd-tipo="EXCLUSAO">Solicitar exclusão</button>
+        ${admin ? '' : `
+          <button type="button" class="pap-lgpd-btn" data-lgpd-tipo="ACESSO">Solicitar acesso completo</button>
+          <button type="button" class="pap-lgpd-btn" data-lgpd-tipo="CORRECAO">Solicitar correção</button>
+        `}
       </div>
-      <form class="pap-lgpd-form" id="papLgpdForm" hidden novalidate>
-        <label for="papLgpdDescricao" id="papLgpdRotulo">Descreva sua solicitação</label>
-        <textarea id="papLgpdDescricao" maxlength="2000" rows="3"></textarea>
-        <div class="pap-lgpd-form-acoes">
-          <button type="button" class="pap-lgpd-btn" id="papLgpdCancelar">Cancelar</button>
-          <button type="submit" class="pap-lgpd-btn primario" id="papLgpdEnviar">Enviar solicitação</button>
-        </div>
-      </form>
-      <div class="pap-lgpd-lista" id="papLgpdLista" aria-live="polite"></div>
-      <p class="pap-lgpd-nota">
-        <b>Retenção legal:</b> ao excluir a conta, nome, e-mail, telefone, foto e matrícula são anonimizados na hora.
-        A agenda e os registros de atendimento são preservados por no mínimo 5 anos (Resolução CFP nº 11/2018),
-        sem identificação, e não são compartilhados com terceiros.
-      </p>`;
+      ${admin ? '' : `
+        <form class="pap-lgpd-form" id="papLgpdForm" hidden novalidate>
+          <label for="papLgpdDescricao" id="papLgpdRotulo">Descreva sua solicitação</label>
+          <textarea id="papLgpdDescricao" maxlength="2000" rows="3"></textarea>
+          <div class="pap-lgpd-form-acoes">
+            <button type="button" class="pap-lgpd-btn" id="papLgpdCancelar">Cancelar</button>
+            <button type="submit" class="pap-lgpd-btn primario" id="papLgpdEnviar">Enviar solicitação</button>
+          </div>
+        </form>
+        <div class="pap-lgpd-lista" id="papLgpdLista" aria-live="polite"></div>
+        <p class="pap-lgpd-nota">
+          <b>Retenção legal:</b> ao excluir a conta, nome, e-mail, telefone, foto e matrícula são anonimizados na hora.
+          A agenda e os registros de atendimento são preservados por no mínimo 5 anos (Resolução CFP nº 11/2018),
+          sem identificação, e não são compartilhados com terceiros.
+        </p>
+      `}`;
 
     const ancora = document.querySelector('.perfil-perigo, .portal-danger-zone');
     if (ancora && ancora.parentNode) ancora.parentNode.insertBefore(secao, ancora);
@@ -230,12 +235,13 @@
       }
     });
 
+    if (sessao.tipo === 'ADMIN') return;
+
     secao.querySelectorAll('[data-lgpd-tipo]').forEach(btn => btn.addEventListener('click', () => {
       tipoAtual = btn.dataset.lgpdTipo;
       const textos = {
         ACESSO: 'Que informações você deseja receber? (opcional — ex.: cópia do prontuário com o profissional responsável)',
-        CORRECAO: 'Quais dados estão incorretos e qual é o valor correto? (ex.: curso, matrícula, vínculo)',
-        EXCLUSAO: 'Motivo da exclusão (opcional). Você também pode excluir a conta agora no botão abaixo.'
+        CORRECAO: 'Quais dados estão incorretos e qual é o valor correto? (ex.: curso, matrícula, vínculo)'
       };
       rotulo.textContent = textos[tipoAtual];
       campo.value = '';
@@ -329,7 +335,7 @@
     if (sessao.fotoUrl) aplicarFotoEmTodos(sessao.fotoUrl);
     const secao = criarSecaoLgpd();
     ligarLgpd(secao);
-    carregarSolicitacoes();
+    if (sessao.tipo !== 'ADMIN') carregarSolicitacoes();
     prepararExclusao();
   }
 

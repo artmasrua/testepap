@@ -90,16 +90,3 @@ Não versionar arquivos com valores secretos. O envio de e-mail falha fechado se
 Configure o serviço Docker com o diretório raiz `paponline`, perfil `prod`, PostgreSQL externo e as variáveis acima (inclusive `PAP_CLINICAL_KEY`). Anexos e fotos de perfil são guardados no PostgreSQL, então não dependem do disco efêmero do Render. Configure health check em `/health`. Faça o primeiro deploy somente após criar/verificar o schema PostgreSQL, configurar e-mail/domínio, armazenamento durável, backups e os demais itens pendentes documentados.
 
 O workflow antigo de GitHub Pages foi substituído por CI. **A desativação do GitHub Pages é manual**: nas configurações do repositório, defina Pages como desativado/remova a origem de publicação.
-
-## Revisão final (entrega do semestre)
-
-O que mudou nesta revisão, como demonstrar e o que ainda depende da Unifor está em [`docs/REVISAO-FINAL.md`](docs/REVISAO-FINAL.md).
-
-## Documentação
-
-- Visão geral e guia completo do sistema: [`docs/GUIA-DO-SISTEMA.md`](docs/GUIA-DO-SISTEMA.md)
-- Frontend e integração com o backend: [`docs/FRONTEND.md`](docs/FRONTEND.md)
-- Banco de dados e persistência: [`docs/BANCO-DE-DADOS.md`](docs/BANCO-DE-DADOS.md)
-- Backend e execução: [`paponline/README.md`](paponline/README.md)
-- API, configuração e rastreabilidade: [`paponline/CONTRATO-BACKEND.md`](paponline/CONTRATO-BACKEND.md)
-- Especificação oficial: [`docs/Especificação de Requisitos de Software — PAP Online.md`](docs/Especificação%20de%20Requisitos%20de%20Software%20%E2%80%94%20PAP%20Online.md)
